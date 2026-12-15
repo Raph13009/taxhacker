@@ -2,7 +2,7 @@ import { getSeed } from "./seed";
 import type { Bootstrap } from "./types";
 
 export function llmAvailable() {
-  return process.env.TAXHACKER_LLM === "1" && Boolean(process.env.OPENAI_API_KEY);
+  return process.env.TAXHACKER_LLM === "1" && Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
 export function apifyAvailable() {
@@ -17,17 +17,13 @@ export function getBootstrap(): Bootstrap {
     settings: {
       ...seed.settings,
       llmEnabled: llmAvailable(),
-      llmProvider: process.env.OPENAI_API_KEY
-        ? "openai"
-        : process.env.ANTHROPIC_API_KEY
-          ? "anthropic"
-          : "none",
+      llmProvider: process.env.ANTHROPIC_API_KEY ? "anthropic" : "none",
       apifyEnabled: apifyAvailable(),
     },
     capabilities: {
       llm: llmAvailable(),
       apify: apifyAvailable(),
-      persistence: "memory",
+      persistence: process.env.SUPABASE_SECRET_KEY ? "supabase" : "memory",
     },
   };
 }

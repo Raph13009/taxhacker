@@ -1,3 +1,4 @@
+import { persistDocument } from "@/lib/data/company-data";
 import type { DocumentRecord } from "@/taxhacker/data/types";
 
 export const dynamic = "force-dynamic";
@@ -37,5 +38,6 @@ export async function POST(request: Request) {
     status: "indexed",
     notes,
   };
+  await persistDocument(doc);
   return Response.json(doc);
 }

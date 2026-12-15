@@ -174,6 +174,6 @@ export type Bootstrap = {
   capabilities: {
     llm: boolean;
     apify: boolean;
-    persistence: "memory";
+    persistence: "memory" | "supabase";
   };
 };

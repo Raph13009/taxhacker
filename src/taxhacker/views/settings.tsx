@@ -58,7 +58,7 @@ export function SettingsView() {
             <tr>
               <td>LLM</td>
               <td className="th-mono">
-                {data.capabilities.llm ? `available (${s.llmProvider})` : "mock · set OPENAI_API_KEY or ANTHROPIC_API_KEY"}
+                {data.capabilities.llm ? `available (${s.llmProvider})` : "mock · set ANTHROPIC_API_KEY"}
               </td>
             </tr>
             <tr>

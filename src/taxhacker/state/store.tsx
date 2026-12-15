@@ -50,6 +50,36 @@ type Store = {
 const Ctx = createContext<Store | null>(null);
 const KEY = "taxhacker-demo-v1";
 
+/**
+ * Server bootstrap -> local state. Capabilities and LLM flags always come from the server.
+ * When Supabase is the source of truth, company data (ledger, opportunities, documents, audit, runs…) comes from the DB too.
+ */
+function mergeBoot(d: Bootstrap, boot: Bootstrap): Bootstrap {
+  const base: Bootstrap = {
+    ...d,
+    capabilities: boot.capabilities,
+    settings: {
+      ...d.settings,
+      llmEnabled: boot.settings.llmEnabled,
+      llmProvider: boot.settings.llmProvider,
+      apifyEnabled: boot.settings.apifyEnabled,
+    },
+  };
+  if (boot.capabilities.persistence !== "supabase") return base;
+  return {
+    ...base,
+    company: boot.company,
+    kpis: boot.kpis,
+    monthly: boot.monthly,
+    opportunities: boot.opportunities,
+    documents: boot.documents,
+    connectors: boot.connectors,
+    automations: boot.automations,
+    audit: boot.audit,
+    lastRuns: boot.lastRuns,
+  };
+}
+
 function cloneBootstrap(): Bootstrap {
   return structuredClone(getSeed());
 }
@@ -83,16 +113,7 @@ export function TaxHackerProvider({ children }: { children: ReactNode }) {
     fetch("/api/bootstrap")
       .then((r) => r.json())
       .then((boot: Bootstrap) => {
-        setData((d) => ({
-          ...d,
-          capabilities: boot.capabilities,
-          settings: {
-            ...d.settings,
-            llmEnabled: boot.settings.llmEnabled,
-            llmProvider: boot.settings.llmProvider,
-            apifyEnabled: boot.settings.apifyEnabled,
-          },
-        }));
+        setData((d) => mergeBoot(d, boot));
       })
       .catch(() => {
         /* stay on seed */
@@ -255,16 +276,7 @@ export function TaxHackerProvider({ children }: { children: ReactNode }) {
     fetch("/api/bootstrap")
       .then((r) => r.json())
       .then((boot: Bootstrap) => {
-        setData((d) => ({
-          ...d,
-          capabilities: boot.capabilities,
-          settings: {
-            ...d.settings,
-            llmEnabled: boot.settings.llmEnabled,
-            llmProvider: boot.settings.llmProvider,
-            apifyEnabled: boot.settings.apifyEnabled,
-          },
-        }));
+        setData((d) => mergeBoot(d, boot));
       })
       .catch(() => {
         /* keep seed */
