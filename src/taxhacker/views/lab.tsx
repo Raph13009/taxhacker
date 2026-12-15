@@ -21,6 +21,7 @@ import {
   type SimState,
 } from "@/taxhacker/data/bricks";
 import { eur, rate } from "@/taxhacker/lib/format";
+import { PALETTE } from "@/taxhacker/lib/palette";
 
 const lanes: { tone: BrickTone; title: string; line: string }[] = [
   { tone: "good", title: "Optimisation", line: "Légal. L'impôt peut baisser." },
@@ -155,7 +156,7 @@ export function LabView() {
       {price.red.length > 0 && <p className="th-investigator">{investigator(sim, price)}</p>}
 
       <section className="th-stage th-stage-wide">
-        <StructureFlow nodes={board.nodes} edges={board.edges} height={420} edgeStroke={price.red.length > 0 ? "#e07a6a" : "#3ddc97"} />
+        <StructureFlow nodes={board.nodes} edges={board.edges} height={420} edgeStroke={price.red.length > 0 ? PALETTE.danger : PALETTE.success} />
       </section>
 
       {(on("treaty") || on("andorra")) && (

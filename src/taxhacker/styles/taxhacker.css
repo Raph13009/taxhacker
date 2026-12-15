@@ -1,3 +1,6 @@
+/* Legacy POC styles. Layered under Tailwind utilities so shadcn/ui components win. */
+@layer components {
+
 .th-root {
   --th-ink: #070b14;
   --th-slate: #101826;
@@ -2107,3 +2110,5 @@
     animation: none !important;
   }
 }
+
+} /* @layer components */

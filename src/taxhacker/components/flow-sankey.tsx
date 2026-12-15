@@ -2,27 +2,28 @@
 
 import ReactECharts from "echarts-for-react";
 import type { FlowLink } from "@/taxhacker/data/trio";
+import { PALETTE } from "@/taxhacker/lib/palette";
 
 const COLOR: Record<string, string> = {
-  Revenue: "#d7dee8",
-  "Operating costs": "#8a97ab",
-  "Corporate tax": "#e8b86d",
-  "Declared tax": "#e8b86d",
-  "Cash kept": "#3ddc97",
-  "Declared cash": "#8a97ab",
-  "Interest paid": "#e8b86d",
-  "Holding cost": "#e8b86d",
-  "Suspected fees": "#e07a6a",
-  "Suspected loss": "#e07a6a",
-  "Office cost": "#8a97ab",
-  "Chiffre d'affaires": "#d7dee8",
-  Charges: "#8a97ab",
-  "Impôt société": "#e8b86d",
-  "Impôt de fusion": "#e8b86d",
-  Intérêts: "#e8b86d",
-  "Impôt étranger": "#e8b86d",
-  "Coût de fusion": "#8a97ab",
-  Trésorerie: "#3ddc97",
+  Revenue: PALETTE.ink,
+  "Operating costs": PALETTE.neutral,
+  "Corporate tax": PALETTE.warning,
+  "Declared tax": PALETTE.warning,
+  "Cash kept": PALETTE.success,
+  "Declared cash": PALETTE.neutral,
+  "Interest paid": PALETTE.warning,
+  "Holding cost": PALETTE.warning,
+  "Suspected fees": PALETTE.danger,
+  "Suspected loss": PALETTE.danger,
+  "Office cost": PALETTE.neutral,
+  "Chiffre d'affaires": PALETTE.ink,
+  Charges: PALETTE.neutral,
+  "Impôt société": PALETTE.warning,
+  "Impôt de fusion": PALETTE.warning,
+  Intérêts: PALETTE.warning,
+  "Impôt étranger": PALETTE.warning,
+  "Coût de fusion": PALETTE.neutral,
+  Trésorerie: PALETTE.success,
 };
 
 export function FlowSankey({ links }: { links: FlowLink[] }) {
@@ -41,8 +42,8 @@ export function FlowSankey({ links }: { links: FlowLink[] }) {
         nodeGap: 16,
         draggable: false,
         lineStyle: { color: "gradient", curveness: 0.5, opacity: 0.45 },
-        label: { color: "#d7dee8", fontSize: 13 },
-        data: [...names].map((name) => ({ name, itemStyle: { color: COLOR[name] ?? "#8a97ab" } })),
+        label: { color: PALETTE.ink, fontSize: 13 },
+        data: [...names].map((name) => ({ name, itemStyle: { color: COLOR[name] ?? PALETTE.neutral } })),
         links,
       },
     ],

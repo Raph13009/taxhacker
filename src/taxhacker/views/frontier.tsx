@@ -13,6 +13,7 @@ import {
 import { eur } from "@/taxhacker/lib/format";
 import { useTaxHacker } from "@/taxhacker/state/store";
 import { PageTitle, RiskChip, StatusChip } from "@/taxhacker/components/ui-bits";
+import { PALETTE } from "@/taxhacker/lib/palette";
 
 export function FrontierView() {
   const { data } = useTaxHacker();
@@ -32,22 +33,22 @@ export function FrontierView() {
       <section className="th-card" style={{ height: 360 }}>
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 16, right: 16, left: 8, bottom: 8 }}>
-            <CartesianGrid stroke="#243044" />
+            <CartesianGrid stroke={PALETTE.grid} />
             <XAxis
               type="number"
               dataKey="x"
               name="Audit risk"
               unit=""
-              stroke="#8a97ab"
+              stroke={PALETTE.muted}
               tickLine={false}
               domain={[0, 100]}
-              label={{ value: "Audit risk →", position: "insideBottom", offset: -2, fill: "#8a97ab" }}
+              label={{ value: "Audit risk →", position: "insideBottom", offset: -2, fill: PALETTE.muted }}
             />
             <YAxis
               type="number"
               dataKey="y"
               name="Impact"
-              stroke="#8a97ab"
+              stroke={PALETTE.muted}
               tickLine={false}
               tickFormatter={(v) => `${Math.round(v / 1000)}k`}
             />
@@ -66,7 +67,7 @@ export function FrontierView() {
                 );
               }}
             />
-            <Scatter data={points} fill="#3ddc97" />
+            <Scatter data={points} fill={PALETTE.ink} />
           </ScatterChart>
         </ResponsiveContainer>
       </section>
