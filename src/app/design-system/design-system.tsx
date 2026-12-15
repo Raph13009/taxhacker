@@ -31,11 +31,13 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Slider } from "@/components/ui/slider";
 import { Toaster } from "@/components/ui/sonner";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { opportunities } from "@/taxhacker/data/company";
 import { eur } from "@/taxhacker/lib/format";
@@ -122,6 +124,8 @@ const NAV = [
 
 export function DesignSystem() {
   const [autoRun, setAutoRun] = useState(true);
+  const [budget, setBudget] = useState(80000);
+  const [mode, setMode] = useState("all");
 
   return (
     <TooltipProvider>
@@ -267,6 +271,14 @@ export function DesignSystem() {
                   <Badge variant="destructive">Destructive</Badge>
                 </div>
               </Spec>
+              <Spec label='<Badge variant="success | warning | risk | muted" />'>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="success">live upload</Badge>
+                  <Badge variant="warning">Not validated</Badge>
+                  <Badge variant="risk">abuse</Badge>
+                  <Badge variant="muted">FR · 2025</Badge>
+                </div>
+              </Spec>
             </Section>
 
             <Section id="forms" title="Forms">
@@ -295,6 +307,18 @@ export function DesignSystem() {
                 <div className="flex items-center gap-3">
                   <Switch id="ds-auto" checked={autoRun} onCheckedChange={setAutoRun} />
                   <Label htmlFor="ds-auto">Run every Monday 08:00 Europe/Paris</Label>
+                </div>
+                <div className="flex flex-col gap-3">
+                  <Label>Budget {eur(budget)}</Label>
+                  <Slider min={0} max={120000} step={5000} value={[budget]} onValueChange={([v]) => setBudget(v)} aria-label="Budget" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label>Mode</Label>
+                  <ToggleGroup type="single" variant="outline" value={mode} onValueChange={(v) => v && setMode(v)} aria-label="Mode">
+                    <ToggleGroupItem value="all">All modes</ToggleGroupItem>
+                    <ToggleGroupItem value="domestic">Domestic</ToggleGroupItem>
+                    <ToggleGroupItem value="global">Global</ToggleGroupItem>
+                  </ToggleGroup>
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="ds-err">SIREN</Label>

@@ -1,6 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { RiskBadge, StatusBadge } from "@/components/brand";
+import { Switch as UiSwitch } from "@/components/ui/switch";
 import type { FindingStatus, RiskLevel } from "@/taxhacker/data/types";
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
@@ -12,25 +14,14 @@ export function PageTitle({ title, children }: { title: string; children?: React
   );
 }
 
+/** Kept for existing views; new code should import RiskBadge from @/components/brand. */
 export function RiskChip({ risk }: { risk: RiskLevel }) {
-  const cls = risk === "high" ? "th-chip-risk" : risk === "medium" ? "th-chip-amber" : "th-chip-ledger";
-  return <span className={`th-chip ${cls}`}>{risk} risk</span>;
+  return <RiskBadge risk={risk} />;
 }
 
+/** Kept for existing views; new code should import StatusBadge from @/components/brand. */
 export function StatusChip({ status }: { status: FindingStatus }) {
-  const map: Record<FindingStatus, string> = {
-    ready: "th-chip-ledger",
-    identified: "th-chip-fog",
-    "needs-evidence": "th-chip-amber",
-    dismissed: "th-chip-fog",
-  };
-  const label: Record<FindingStatus, string> = {
-    ready: "ready",
-    identified: "identified",
-    "needs-evidence": "needs evidence",
-    dismissed: "dismissed",
-  };
-  return <span className={`th-chip ${map[status]}`}>{label[status]}</span>;
+  return <StatusBadge status={status} />;
 }
 
 export function JsonPanel({ value }: { value: unknown }) {
@@ -39,8 +30,6 @@ export function JsonPanel({ value }: { value: unknown }) {
 
 export function Switch({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
   return (
-    <button className="th-switch" data-on={on} type="button" onClick={onClick} aria-pressed={on} aria-label={label}>
-      <i />
-    </button>
+    <UiSwitch checked={on} onCheckedChange={onClick} aria-label={label} />
   );
 }

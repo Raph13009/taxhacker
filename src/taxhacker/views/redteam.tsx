@@ -1,5 +1,7 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -20,15 +22,25 @@ export function RedTeamView() {
           <h1>{scenario.codename}</h1>
           <p>{scenario.thesis}</p>
         </div>
-        <span className="th-chip th-chip-amber">Not validated</span>
+        <Badge variant="warning">Not validated</Badge>
       </header>
-      <div className="th-modes">
-        {scenarios.map((s) => (
-          <Link key={s.id} href={thHref(`/redteam?scenario=${s.id}`)} data-on={s.id === scenario.id}>
-            {s.codename.replace("Project ", "")}
-          </Link>
-        ))}
-      </div>
+      <nav className="flex flex-wrap gap-2" aria-label="Scenario">
+        {scenarios.map((s) => {
+          const current = s.id === scenario.id;
+          return (
+            <Button
+              key={s.id}
+              asChild
+              variant="outline"
+              className={current ? "bg-primary font-semibold shadow-hard-sm hover:bg-primary" : undefined}
+            >
+              <Link href={thHref(`/redteam?scenario=${s.id}`)} aria-current={current ? "page" : undefined}>
+                {s.codename.replace("Project ", "")}
+              </Link>
+            </Button>
+          );
+        })}
+      </nav>
       <div className="th-debate">
         <article>
           <h2>Hacker</h2>

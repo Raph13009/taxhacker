@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useTaxHacker } from "@/taxhacker/state/store";
 import { PageTitle, Switch } from "@/taxhacker/components/ui-bits";
@@ -18,18 +20,16 @@ export function SettingsView() {
       <section className="th-card th-grid" style={{ gap: 16 }}>
         <label>
           Display name
-          <input
-            className="th-input"
-            style={{ marginTop: 6 }}
+          <Input
+            className="mt-1.5"
             value={s.companyDisplay}
             onChange={(e) => patchSettings({ companyDisplay: e.target.value })}
           />
         </label>
         <label>
           Digest to
-          <input
-            className="th-input"
-            style={{ marginTop: 6 }}
+          <Input
+            className="mt-1.5"
             value={s.digestTo}
             onChange={(e) => patchSettings({ digestTo: e.target.value })}
           />
@@ -74,17 +74,16 @@ export function SettingsView() {
           </tbody>
         </table>
         </div>
-        <button
-          className="th-btn"
-          type="button"
-          style={{ marginTop: 16 }}
+        <Button
+          variant="outline"
+          className="mt-4"
           onClick={() => {
             reset();
             setNote("Sample file restored. Session uploads and toggles were cleared.");
           }}
         >
           Reset sample file
-        </button>
+        </Button>
         {note && <p style={{ color: "var(--th-ledger)", margin: "10px 0 0" }}>{note}</p>}
       </section>
     </>

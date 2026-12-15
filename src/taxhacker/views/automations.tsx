@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { weeklyBrief } from "@/taxhacker/data/engine";
 import { when } from "@/taxhacker/lib/format";
 import { useTaxHacker } from "@/taxhacker/state/store";
@@ -18,9 +19,9 @@ export function AutomationsView() {
       <section className="th-card">
         <div className="th-card-h">
           <h2>This week’s brief</h2>
-          <button className="th-btn th-btn-ledger" type="button" onClick={runScan} disabled={scanStatus === "running"}>
+          <Button onClick={runScan} disabled={scanStatus === "running"}>
             {scanStatus === "running" ? "Scanning…" : "Run fiscal scan"}
-          </button>
+          </Button>
         </div>
         <ol className="th-log">
           {weeklyBrief.map((line) => (

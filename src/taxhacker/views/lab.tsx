@@ -1,5 +1,9 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import { useMemo, useState } from "react";
 import { FlowSankey } from "@/taxhacker/components/flow-sankey";
 import { FootprintMap } from "@/taxhacker/components/footprint-map";
@@ -21,6 +25,19 @@ import {
 } from "@/taxhacker/data/bricks";
 import { eur, rate } from "@/taxhacker/lib/format";
 import { PALETTE } from "@/taxhacker/lib/palette";
+
+/** Accessible names for the brick sliders (Radix thumbs are not tied to the wrapping label). */
+const SLIDER_LABEL: Partial<Record<keyof SimState, string>> = {
+  dividends: "Dividendes reçus",
+  ciiSpend: "Dépenses d'innovation",
+  assetCost: "Coût de l'actif",
+  assetYears: "Durée d'amortissement",
+  mergerLatent: "Plus-value latente",
+  shareValue: "Valeur des titres",
+  lboPrincipal: "Montant emprunté",
+  lboRate: "Taux d'intérêt",
+  foreignTax: "Impôt payé à l'étranger",
+};
 
 const lanes: { tone: BrickTone; title: string; line: string }[] = [
   { tone: "good", title: "Optimisation", line: "Légal. L'impôt peut baisser." },
@@ -152,9 +169,7 @@ export function LabView() {
                 <strong>{item.title}</strong>
                 <span>{item.note}</span>
               </div>
-              <button type="button" className="th-switch" aria-label={item.title} aria-pressed={on(item.id)} onClick={() => toggle(item.id)}>
-                <i />
-              </button>
+              <Switch aria-label={item.title} checked={on(item.id)} onCheckedChange={() => toggle(item.id)} />
             </header>
             {on(item.id) && <BrickControls id={item.id} sim={sim} price={price} patch={patch} />}
           </article>
@@ -196,7 +211,7 @@ function BrickControls({
     return (
       <label>
         Dividendes reçus {eur(sim.dividends)}
-        <input type="range" min={0} max={1000000} step={50000} value={sim.dividends} onChange={(event) => patch({ dividends: Number(event.target.value) })} />
+        <Slider className="my-2" min={0} max={1000000} step={50000} value={[sim.dividends]} onValueChange={([v]) => patch({ dividends: v })} aria-label={SLIDER_LABEL.dividends} />
         <span>{eur(price.holdingTax)} d'impôt holding, au lieu de {eur(price.holdingTaxFull)} sans le régime.</span>
       </label>
     );
@@ -205,7 +220,7 @@ function BrickControls({
     return (
       <label>
         Dépenses {eur(sim.ciiSpend)} · crédit {eur(price.cii)}
-        <input type="range" min={0} max={600000} step={20000} value={sim.ciiSpend} onChange={(event) => patch({ ciiSpend: Number(event.target.value) })} />
+        <Slider className="my-2" min={0} max={600000} step={20000} value={[sim.ciiSpend]} onValueChange={([v]) => patch({ ciiSpend: v })} aria-label={SLIDER_LABEL.ciiSpend} />
       </label>
     );
   }
@@ -213,8 +228,8 @@ function BrickControls({
     return (
       <label>
         {eur(sim.assetCost)} sur {sim.assetYears} ans · dotation {eur(price.depreciation)}
-        <input type="range" min={50000} max={500000} step={10000} value={sim.assetCost} onChange={(event) => patch({ assetCost: Number(event.target.value) })} />
-        <input type="range" min={2} max={10} step={1} value={sim.assetYears} onChange={(event) => patch({ assetYears: Number(event.target.value) })} />
+        <Slider className="my-2" min={50000} max={500000} step={10000} value={[sim.assetCost]} onValueChange={([v]) => patch({ assetCost: v })} aria-label={SLIDER_LABEL.assetCost} />
+        <Slider className="my-2" min={2} max={10} step={1} value={[sim.assetYears]} onValueChange={([v]) => patch({ assetYears: v })} aria-label={SLIDER_LABEL.assetYears} />
       </label>
     );
   }
@@ -222,10 +237,10 @@ function BrickControls({
     return (
       <label>
         Plus-value {eur(sim.mergerLatent)} · dû maintenant {eur(price.mergerNow)} · reporté {eur(price.mergerLater)}
-        <input type="range" min={0} max={1000000} step={50000} value={sim.mergerLatent} onChange={(event) => patch({ mergerLatent: Number(event.target.value) })} />
-        <button type="button" className="th-btn" onClick={() => patch({ mergerDefer: !sim.mergerDefer })}>
+        <Slider className="my-2" min={0} max={1000000} step={50000} value={[sim.mergerLatent]} onValueChange={([v]) => patch({ mergerLatent: v })} aria-label={SLIDER_LABEL.mergerLatent} />
+        <Button variant="outline" size="sm" className="self-start" onClick={() => patch({ mergerDefer: !sim.mergerDefer })}>
           {sim.mergerDefer ? "Report appliqué" : "Imposition immédiate"}
-        </button>
+        </Button>
       </label>
     );
   }
@@ -233,10 +248,10 @@ function BrickControls({
     return (
       <label>
         Titres {eur(sim.shareValue)} · impôt personnel {eur(price.personalTax)} {sim.apportEligible ? "en report" : "dû maintenant"}
-        <input type="range" min={200000} max={2000000} step={50000} value={sim.shareValue} onChange={(event) => patch({ shareValue: Number(event.target.value) })} />
-        <button type="button" className="th-btn" onClick={() => patch({ apportEligible: !sim.apportEligible })}>
+        <Slider className="my-2" min={200000} max={2000000} step={50000} value={[sim.shareValue]} onValueChange={([v]) => patch({ shareValue: v })} aria-label={SLIDER_LABEL.shareValue} />
+        <Button variant="outline" size="sm" className="self-start" onClick={() => patch({ apportEligible: !sim.apportEligible })}>
           {sim.apportEligible ? "Éligible au report" : "Non éligible"}
-        </button>
+        </Button>
       </label>
     );
   }
@@ -244,8 +259,8 @@ function BrickControls({
     return (
       <label>
         Emprunt {eur(sim.lboPrincipal)} · intérêts {eur(price.interest)} · coût net {eur(price.netInterestCost)}
-        <input type="range" min={0} max={4000000} step={100000} value={sim.lboPrincipal} onChange={(event) => patch({ lboPrincipal: Number(event.target.value) })} />
-        <input type="range" min={0.02} max={0.1} step={0.005} value={sim.lboRate} onChange={(event) => patch({ lboRate: Number(event.target.value) })} />
+        <Slider className="my-2" min={0} max={4000000} step={100000} value={[sim.lboPrincipal]} onValueChange={([v]) => patch({ lboPrincipal: v })} aria-label={SLIDER_LABEL.lboPrincipal} />
+        <Slider className="my-2" min={0.02} max={0.1} step={0.005} value={[sim.lboRate]} onValueChange={([v]) => patch({ lboRate: v })} aria-label={SLIDER_LABEL.lboRate} />
       </label>
     );
   }
@@ -253,21 +268,28 @@ function BrickControls({
     return (
       <label>
         Double imposition évitée {eur(price.doubleTaxAvoided)}
-        <select value={sim.treatyCountry} onChange={(event) => patch({ treatyCountry: event.target.value })}>
-          {["Allemagne", "Pays-Bas", "Espagne", "États-Unis"].map((country) => (
-            <option key={country}>{country}</option>
-          ))}
-        </select>
-        <input type="range" min={0} max={200000} step={5000} value={sim.foreignTax} onChange={(event) => patch({ foreignTax: Number(event.target.value) })} />
+        <Select value={sim.treatyCountry} onValueChange={(v) => patch({ treatyCountry: v })}>
+          <SelectTrigger className="my-2 w-full" aria-label="Pays de la convention">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {["Allemagne", "Pays-Bas", "Espagne", "États-Unis"].map((country) => (
+              <SelectItem key={country} value={country}>
+                {country}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Slider className="my-2" min={0} max={200000} step={5000} value={[sim.foreignTax]} onValueChange={([v]) => patch({ foreignTax: v })} aria-label={SLIDER_LABEL.foreignTax} />
       </label>
     );
   }
   if (id === "andorra") {
     return (
       <label>
-        <button type="button" className="th-btn" onClick={() => patch({ andorraOffence: !sim.andorraOffence })}>
+        <Button variant="outline" size="sm" className="self-start" onClick={() => patch({ andorraOffence: !sim.andorraOffence })}>
           {sim.andorraOffence ? "Sans substance : signal rouge" : "Substance à examiner"}
-        </button>
+        </Button>
         <span>{sim.andorraOffence ? `Camille +${eur(ANDORRA_POCKET)}. Préjudice fictif ${eur(ANDORRA_LOSS)}. Détenir la société n'est pas, à lui seul, une infraction.` : "Pas un drapeau rouge. Convention fiscale et échanges d'informations."}</span>
       </label>
     );
