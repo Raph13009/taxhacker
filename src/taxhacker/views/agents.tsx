@@ -1,5 +1,7 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { thHref } from "@/taxhacker/lib/base";
@@ -21,7 +23,7 @@ export function AgentsIndexView() {
           const run = data.lastRuns[a.id];
           return (
             <Link key={a.id} href={thHref(`/agents/${a.id}`)} className="th-card" style={{ display: "block" }}>
-              <div className="th-chip th-chip-fog">{a.outputSchema}</div>
+              <Badge variant="muted">{a.outputSchema}</Badge>
               <h2 style={{ margin: "12px 0 6px", fontSize: 20, fontWeight: 550 }}>{a.name}</h2>
               <p style={{ margin: 0, color: "var(--th-fog)" }}>{a.role}</p>
               <p style={{ margin: "12px 0 0", fontSize: 13 }}>{a.mandate}</p>
@@ -48,23 +50,21 @@ export function AgentStudioView() {
       <p style={{ margin: "-8px 0 0", color: "var(--th-fog)", fontSize: 13 }}>{def.refuses}</p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {data.agents.map((a) => (
-          <Link
-            key={a.id}
-            href={thHref(`/agents/${a.id}`)}
-            className={a.id === def.id ? "th-btn th-btn-ledger" : "th-btn"}
-          >
-            {a.name}
-          </Link>
+          <Button key={a.id} asChild variant="outline" className={a.id === def.id ? "bg-primary hover:bg-primary" : undefined}>
+            <Link href={thHref(`/agents/${a.id}`)} aria-current={a.id === def.id ? "page" : undefined}>
+              {a.name}
+            </Link>
+          </Button>
         ))}
-        <button className="th-btn th-btn-ledger" type="button" disabled={Boolean(running)} onClick={() => runAgent(def.id)}>
+        <Button className="sm:ml-auto" disabled={Boolean(running)} onClick={() => runAgent(def.id)}>
           {running ? "Running…" : data.capabilities.llm ? "Run with LLM" : "Run mock scan"}
-        </button>
+        </Button>
       </div>
       <div className="th-grid th-two">
         <section className="th-card">
           <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
             <h2 style={{ margin: 0, fontSize: 16, fontWeight: 550 }}>{run.headline}</h2>
-            <span className="th-chip th-chip-fog">{run.mode}</span>
+            <Badge variant="muted">{run.mode}</Badge>
           </div>
           <p style={{ color: "var(--th-fog)", fontSize: 12, marginTop: 0 }}>
             {when(run.ranAt)} · {run.durationMs} ms
@@ -92,7 +92,7 @@ export function AgentStudioView() {
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <StatusChip status={f.status} />
                 <RiskChip risk={f.risk} />
-                <span className="th-chip th-chip-fog">{pct(f.confidence)}</span>
+                <Badge variant="muted">{pct(f.confidence)}</Badge>
               </div>
               <p style={{ margin: "10px 0 0", fontSize: 13 }}>
                 {f.legalBasis} · Next: {f.nextAction}

@@ -4,6 +4,7 @@ import { Background, BackgroundVariant, ReactFlow, type Edge, type Node } from "
 import "@xyflow/react/dist/style.css";
 import { EntityNode } from "@/taxhacker/components/entity-node";
 import type { BoardEdge, BoardNode } from "@/taxhacker/data/lab-board";
+import { PALETTE } from "@/taxhacker/lib/palette";
 
 const nodeTypes = { entity: EntityNode };
 
@@ -11,7 +12,7 @@ export function StructureFlow({
   nodes,
   edges,
   height = 520,
-  edgeStroke = "#8a97ab",
+  edgeStroke = PALETTE.muted,
   onSelect,
 }: {
   nodes: BoardNode[];
@@ -39,8 +40,8 @@ export function StructureFlow({
     type: "smoothstep",
     animated: true,
     style: { stroke: edgeStroke, strokeWidth: 1.6 },
-    labelStyle: { fill: "#d7dee8", fontSize: 12 },
-    labelBgStyle: { fill: "#0c1422", fillOpacity: 0.9 },
+    labelStyle: { fill: PALETTE.ink, fontSize: 12 },
+    labelBgStyle: { fill: PALETTE.paper, fillOpacity: 0.9 },
   }));
 
   return (
@@ -59,7 +60,7 @@ export function StructureFlow({
         minZoom={0.25}
         maxZoom={1.3}
       >
-        <Background variant={BackgroundVariant.Lines} gap={28} color="#1a2433" />
+        <Background variant={BackgroundVariant.Lines} gap={28} color={PALETTE.grid} />
       </ReactFlow>
     </div>
   );

@@ -1,0 +1,829 @@
+/*
+ * Identity bridge: applies the TaxHacker design system (src/app/globals.css)
+ * to the legacy th-* views without touching taxhacker.css.
+ *
+ * - Scoped to .th-shell, so /design-system and future shadcn pages are untouched.
+ * - One class more specific than taxhacker.css, same cascade layer, loaded after it.
+ * - The first block is generated from taxhacker.css (hard-coded colours, radii,
+ *   soft shadows mapped to the identity). Regenerate it if taxhacker.css gains
+ *   new hard-coded values; edit the hand-written block below it freely.
+ * - Buttons, badges, inputs, selects, switches, sliders and toggles are shadcn
+ *   components now (src/components/ui); their th-* rules were removed.
+ * - Delete rules here as views move to shadcn/ui + components/brand.
+ */
+@layer components {
+
+/* ------------------------------------------------------------------ */
+/* Generated from taxhacker.css                                       */
+/* ------------------------------------------------------------------ */
+.th-shell {
+  --th-ink: #fafaf7;
+  --th-slate: #ffffff;
+  --th-panel: #ffffff;
+  --th-line: #0a0a0a;
+  --th-vellum: #0a0a0a;
+  --th-fog: #55554f;
+  --th-ledger: #138a3f;
+  --th-amber: #c27400;
+  --th-coral: #e8401f;
+  --th-coral-dim: rgba(232, 64, 31, 0.14);
+}
+.th-shell .th-rail {
+  background: #ffffff;
+}
+.th-shell .th-nav a {
+  border-radius: 0;
+}
+.th-shell .th-nav a:hover {
+  background: rgba(250, 250, 247, 0.08);
+}
+.th-shell .th-rail-foot {
+  border-radius: 0;
+}
+.th-shell .th-top {
+  background: rgba(250, 250, 247, 0.94);
+}
+
+.th-shell .th-nav a:focus-visible {
+  outline: 2px solid #0a0a0a;
+}
+
+.th-shell .th-card {
+  border-radius: 0;
+}
+.th-shell .th-pre {
+  background: #ffffff;
+  border-radius: 0;
+  color: #0a0a0a;
+}
+
+.th-shell .th-drop {
+  border: 1px dashed #55554f;
+  border-radius: 0;
+  background: #ffffff;
+}
+
+.th-shell .th-demo {
+  background: #ffffff;
+  border-radius: 0;
+  box-shadow: 5px 5px 0 0 #0a0a0a;
+}
+.th-shell .th-demo li {
+  border-radius: 0;
+}
+.th-shell .th-demo li[data-on="true"] {
+  background: var(--primary);
+}
+.th-shell .th-banner {
+  border-radius: 0;
+}
+.th-shell .th-save {
+  border-radius: 0;
+}
+.th-shell .th-move {
+  border-radius: 0;
+}
+.th-shell .th-move:hover {
+  border-color: #0a0a0a;
+}
+.th-shell .th-tick {
+  border-radius: 0;
+  border: 1px solid #138a3f;
+  background: var(--primary);
+  box-shadow: inset 0 0 0 3px #0a0a0a;
+}
+.th-shell .th-move[data-on="false"] .th-tick {
+  border-color: #55554f;
+}
+.th-shell .th-metrics article {
+  background: #ffffff;
+  border-radius: 0;
+}
+.th-shell .th-feed a {
+  border-radius: 0;
+  background: #ffffff;
+}
+.th-shell .th-feed a:hover {
+  border-color: #138a3f;
+}
+
+.th-shell .th-graph {
+  background: linear-gradient(rgba(10, 10, 10, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 10, 10, 0.07) 1px, transparent 1px);
+  border-radius: 0;
+}
+.th-shell .th-graph line {
+  stroke: #55554f;
+}
+.th-shell .th-graph text {
+  fill: #0a0a0a;
+}
+.th-shell .th-graph text.sub,
+.th-shell .th-gnode-risk text.sub {
+  fill: #55554f;
+}
+.th-shell .th-gnode rect {
+  fill: #ffffff;
+  stroke: #138a3f;
+}
+.th-shell .th-gnode-person rect {
+  stroke: #55554f;
+}
+.th-shell .th-gnode-asset rect {
+  stroke: #c27400;
+}
+.th-shell .th-gnode-risk rect {
+  stroke: #e8401f;
+}
+.th-shell .th-bars i {
+  border-radius: 0;
+  background: #55554f;
+}
+.th-shell .th-bars i[data-hot="true"] {
+  background: var(--primary);
+}
+.th-shell .th-debate article {
+  border-radius: 0;
+  background: #ffffff;
+}
+
+.th-shell .th-map {
+  background: #f3f3ee;
+  border-radius: 0;
+}
+.th-shell .th-map > line {
+  stroke: #dcdcd5;
+}
+.th-shell .th-map .land {
+  fill: #efefea;
+  stroke: #0a0a0a;
+}
+.th-shell .th-map-flow line {
+  stroke: #138a3f;
+}
+.th-shell .th-map-flow.is-abuse line {
+  stroke: #e8401f;
+}
+.th-shell .th-map-flow text {
+  fill: #55554f;
+}
+.th-shell .th-map-node circle {
+  fill: #ffffff;
+  stroke: #138a3f;
+}
+.th-shell .th-map-node.is-people circle {
+  stroke: #55554f;
+}
+.th-shell .th-map-node.is-customers circle {
+  stroke: #c27400;
+}
+.th-shell .th-map-node.is-sub circle {
+  stroke: #0a0a0a;
+}
+.th-shell .th-map-node.is-abuse circle {
+  fill: #fdebe6;
+  stroke: #e8401f;
+}
+.th-shell .th-map-node text {
+  fill: #0a0a0a;
+}
+.th-shell .th-map-node text.tax {
+  fill: #55554f;
+}
+.th-shell .th-inspect {
+  border-radius: 0;
+  background: #ffffff;
+}
+.th-shell .th-inspect.is-abuse {
+  border-color: #e8401f;
+  background: #fdebe6;
+}
+.th-shell .th-compare article {
+  border-radius: 0;
+  background: #ffffff;
+}
+
+.th-shell .th-flow-wrap,
+.th-shell .th-waterfall,
+.th-shell .th-verdict,
+.th-shell .th-scrub {
+  background: #ffffff;
+  border-radius: 0;
+}
+.th-shell .th-flow {
+  border-radius: 0;
+}
+.th-shell .th-flow .react-flow {
+  background: #f3f3ee;
+}
+.th-shell .th-entity {
+  border-radius: 0;
+  background: #ffffff;
+}
+.th-shell .th-flow .react-flow__edge-text {
+  fill: #0a0a0a;
+}
+.th-shell .th-scrub input[type="range"] {
+  accent-color: #0a0a0a;
+}
+.th-shell .th-scenario {
+  background: #ffffff;
+  border-radius: 0;
+}
+.th-shell .th-scenario[data-on="true"] {
+  border-color: #0a0a0a;
+}
+.th-shell .th-trio article {
+  border-radius: 0;
+  background: #ffffff;
+}
+.th-shell .th-trio article[data-tone="good"][data-on="true"] {
+  border-color: #0a0a0a;
+}
+.th-shell .th-trio article[data-tone="bad"] {
+  border-color: rgba(232, 64, 31, 0.45);
+}
+.th-shell .th-panel {
+  border-radius: 0;
+  background: #ffffff;
+}
+.th-shell .th-panel-bad {
+  border-color: rgba(232, 64, 31, 0.6);
+}
+.th-shell .th-modules label {
+  border-radius: 0;
+}
+.th-shell .th-modules input[type="range"] {
+  accent-color: #0a0a0a;
+}
+.th-shell .th-compare article {
+  border-radius: 0;
+  background: #ffffff;
+}
+
+.th-shell .th-stage {
+  border-radius: 0;
+}
+.th-shell .th-cases article {
+  border-radius: 0;
+  background: #ffffff;
+}
+.th-shell .th-foot {
+  background: #f3f3ee;
+  border-radius: 0;
+}
+.th-shell .th-foot rect {
+  fill: #ffffff;
+  stroke: #0a0a0a;
+}
+.th-shell .th-foot text {
+  fill: #0a0a0a;
+}
+.th-shell .th-foot .pin text {
+  fill: #55554f;
+}
+.th-shell .th-foot .pin circle {
+  fill: #138a3f;
+}
+.th-shell .th-foot .pin.is-bad circle {
+  fill: #e8401f;
+}
+.th-shell .th-verdict input[type="range"] {
+  accent-color: #0a0a0a;
+}
+.th-shell .th-camille {
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: 5px 5px 0 0 #0a0a0a;
+}
+.th-shell .th-score {
+  background: #ffffff;
+  border-radius: 0;
+}
+.th-shell .th-score tr.is-risk th,
+.th-shell .th-score tr.is-risk td {
+  background: rgba(232, 64, 31, 0.06);
+}
+.th-shell .th-lanes button {
+  background: #ffffff;
+  border-radius: 0;
+}
+.th-shell .th-lanes button[data-on="true"][data-tone="good"] {
+  border-color: #0a0a0a;
+}
+.th-shell .th-bricks article {
+  border-radius: 0;
+  background: #ffffff;
+}
+
+.th-shell .th-stage-wide {
+  background: #f3f3ee;
+}
+.th-shell .th-investigator {
+  border-radius: 0;
+  color: #8a2410;
+  background: rgba(232, 64, 31, 0.08);
+}
+
+.th-shell .th-lab-graph {
+  border-radius: 0;
+  background: #f3f3ee;
+}
+.th-shell .th-lab .th-lanes button {
+  border-radius: 0;
+}
+.th-shell .th-lab .th-bricks article {
+  border-radius: 0;
+}
+.th-shell .th-lab .th-entity {
+  border-radius: 0;
+}
+
+.th-shell .th-face {
+  border-radius: 0;
+  background: #ffffff;
+}
+.th-shell .th-module {
+  background: #ffffff;
+}
+.th-shell .th-stage-main,
+.th-shell .th-module {
+  border-radius: 0;
+  background: #f3f3ee;
+}
+.th-shell .th-case p {
+  color: #8a2410;
+}
+.th-shell .th-case {
+  background: rgba(232, 64, 31, 0.08);
+}
+.th-shell .th-library button[data-pick="true"] {
+  border-radius: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Hand-written: tokens, type, shell, controls, surfaces.             */
+/* ------------------------------------------------------------------ */
+
+/* Legacy variables now read the design-system tokens. */
+.th-shell {
+  --th-ink: var(--background);
+  --th-slate: var(--card);
+  --th-panel: var(--muted);
+  --th-line: var(--foreground);
+  --th-vellum: var(--foreground);
+  --th-fog: var(--muted-foreground);
+  --th-ledger: var(--success);
+  --th-ledger-dim: color-mix(in oklch, var(--success) 12%, transparent);
+  --th-amber: var(--warning);
+  --th-amber-dim: color-mix(in oklch, var(--warning) 14%, transparent);
+  --th-coral: var(--destructive);
+  --th-coral-dim: color-mix(in oklch, var(--destructive) 12%, transparent);
+  --th-sans: var(--app-sans);
+  --th-mono: var(--app-mono);
+  --th-radius: 0;
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--app-sans);
+  letter-spacing: normal;
+}
+
+/* Page behind the shell (overscroll, short pages). */
+.th-root:has(.th-shell) {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Browser surfaces carry the identity too. */
+.th-shell ::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.th-shell {
+  caret-color: var(--foreground);
+  scrollbar-color: var(--foreground) transparent;
+}
+
+.th-shell :focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+/* ---------- Type: Space Grotesk titles, JetBrains Mono figures ---------- */
+
+.th-shell h1,
+.th-shell h2,
+.th-shell h3 {
+  font-family: var(--app-heading);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.th-shell .th-term-head h1,
+.th-shell .th-page-title h1 {
+  font-size: 34px;
+  line-height: 1.05;
+}
+
+.th-shell .th-lab-hero h1 {
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.th-shell .th-card h2,
+.th-shell .th-card-h h2 {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+
+/* Small labels above figures: mono uppercase, like text-label. */
+.th-shell .th-metrics span,
+.th-shell .th-metrics small,
+.th-shell .th-kpi .label,
+.th-shell .th-table th,
+.th-shell .th-score thead th,
+.th-shell .th-camille p:first-child {
+  font-family: var(--app-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* The hint under a metric stays readable prose. */
+.th-shell .th-metrics small {
+  font-family: var(--app-sans);
+  font-size: 11.5px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.th-shell .th-metrics strong,
+.th-shell .th-kpi .value,
+.th-shell .th-amount,
+.th-shell .th-mono,
+.th-shell .th-camille strong {
+  font-family: var(--app-mono);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Figures default to ink; green stays for savings, red for risk. */
+.th-shell .th-metrics strong {
+  color: var(--foreground);
+}
+
+/* Kickers are not eyebrows here: the title leads, the context line follows it. */
+.th-shell .th-term-head > div,
+.th-shell .th-lab-hero {
+  display: flex;
+  flex-direction: column;
+}
+
+.th-shell .th-term-head > div > h1,
+.th-shell .th-lab-hero > h1 {
+  order: 0;
+}
+
+.th-shell .th-term-head > div > .th-kicker,
+.th-shell .th-lab-hero > p:first-child {
+  order: 1;
+  align-self: flex-start;
+  margin: 0 0 10px;
+  padding: 2px 6px;
+  border: 1.5px solid var(--foreground);
+  font-family: var(--app-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--foreground);
+}
+
+.th-shell .th-term-head > div > p:not(.th-kicker),
+.th-shell .th-lab-hero > p:not(:first-child) {
+  order: 2;
+}
+
+/* ---------- Shell ---------- */
+
+.th-shell .th-rail {
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  border-right: 0;
+}
+
+.th-shell .th-mark {
+  align-items: center;
+  gap: 10px;
+}
+
+.th-shell .th-mark > span:not(.font-logo) {
+  color: color-mix(in oklch, var(--sidebar-foreground) 55%, transparent);
+  font-family: var(--app-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.th-shell .th-nav a {
+  color: color-mix(in oklch, var(--sidebar-foreground) 72%, transparent);
+}
+
+.th-shell .th-nav a:hover {
+  background: color-mix(in oklch, var(--sidebar-foreground) 10%, transparent);
+  color: var(--sidebar-foreground);
+}
+
+.th-shell .th-nav a[data-active="true"] {
+  background: var(--sidebar-primary);
+  color: var(--sidebar-primary-foreground);
+  font-weight: 600;
+}
+
+.th-shell .th-nav a:focus-visible,
+.th-shell .th-rail :focus-visible {
+  outline-color: var(--sidebar-primary);
+}
+
+.th-shell .th-rail-foot {
+  border: 1.5px solid var(--sidebar-border);
+  color: color-mix(in oklch, var(--sidebar-foreground) 60%, transparent);
+}
+
+.th-shell .th-rail-foot em {
+  color: var(--sidebar-foreground);
+  font-family: var(--app-sans);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.th-shell .th-top {
+  border-bottom: 1.5px solid var(--foreground);
+  backdrop-filter: none;
+}
+
+.th-shell .th-top-meta span {
+  font-family: var(--app-mono);
+}
+
+/* ---------- Controls ---------- */
+
+.th-shell .th-bricks select {
+  border: 1.5px solid var(--foreground);
+  background: var(--card);
+}
+
+.th-shell input[type="range"] {
+  accent-color: var(--foreground);
+}
+
+/* Lab (one-screen board): faces, brick library, stage and module card. */
+.th-shell .th-face,
+.th-shell .th-stage-main,
+.th-shell .th-module {
+  border: 1.5px solid var(--foreground);
+}
+
+.th-shell .th-face {
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.th-shell .th-stage-main {
+  box-shadow: var(--shadow-hard);
+}
+
+.th-shell .th-module {
+  background: var(--card);
+  box-shadow: var(--shadow-hard);
+}
+
+.th-shell .th-module[data-tone="good"] { border-color: var(--success); }
+.th-shell .th-module[data-tone="warn"] { border-color: var(--warning); }
+.th-shell .th-module[data-tone="bad"] { border-color: var(--destructive); }
+
+.th-shell .th-library button {
+  transition: background-color 150ms ease-out;
+}
+
+.th-shell .th-library button:hover {
+  background: var(--muted);
+}
+
+.th-shell .th-library button[data-pick="true"] {
+  border: 1.5px solid var(--foreground);
+  background: color-mix(in oklch, var(--primary) 22%, var(--card));
+}
+
+/* Mini switch inside each brick row: same model as <Switch size="sm">. */
+.th-shell .th-library i {
+  border-radius: 999px;
+  border: 1.5px solid var(--foreground);
+  background: var(--muted);
+}
+
+.th-shell .th-library i::after {
+  top: 1px;
+  left: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 0 0 1.5px var(--foreground);
+  transition: left 150ms ease-out;
+}
+
+.th-shell .th-library button[data-on="true"] i,
+.th-shell .th-library button[data-on="true"][data-tone] i {
+  background: var(--primary);
+}
+
+.th-shell .th-library button[data-on="true"] i::after {
+  left: 13px;
+  background: var(--foreground);
+}
+
+.th-shell .th-case {
+  border-top: 1.5px solid var(--destructive);
+}
+
+/* Lab lanes: outlined tabs, selected keeps its tone tint. */
+.th-shell .th-lanes button {
+  border: 1.5px solid var(--foreground);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+/* ---------- Surfaces: one outline weight, hard shadow on top-level blocks ---------- */
+
+.th-shell .th-card,
+.th-shell .th-metrics article,
+.th-shell .th-save,
+.th-shell .th-score,
+.th-shell .th-camille,
+.th-shell .th-stage,
+.th-shell .th-stage-wide,
+.th-shell .th-panel,
+.th-shell .th-map,
+.th-shell .th-flow,
+.th-shell .th-foot,
+.th-shell .th-inspect,
+.th-shell .th-trio article,
+.th-shell .th-compare article,
+.th-shell .th-scenario,
+.th-shell .th-cases article,
+.th-shell .th-debate article,
+.th-shell .th-bricks article,
+.th-shell .th-feed a,
+.th-shell .th-move,
+.th-shell .th-modules label,
+.th-shell .th-scrub,
+.th-shell .th-pre,
+.th-shell .th-banner,
+.th-shell .th-investigator {
+  border: 1.5px solid var(--foreground);
+}
+
+.th-shell .th-card,
+.th-shell .th-metrics article,
+.th-shell .th-save,
+.th-shell .th-score,
+.th-shell .th-camille,
+.th-shell .th-stage,
+.th-shell .th-stage-wide,
+.th-shell .th-flow,
+.th-shell .th-map,
+.th-shell .th-foot {
+  box-shadow: var(--shadow-hard);
+}
+
+.th-shell .th-entity,
+.th-shell .th-demo {
+  border: 1.5px solid var(--foreground);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+/* Interactive tiles lift on hover, press on click. */
+.th-shell .th-feed a,
+.th-shell .th-move,
+.th-shell .th-scenario,
+.th-shell .th-bricks article {
+  transition: box-shadow 150ms ease-out, transform 150ms ease-out;
+}
+
+.th-shell .th-feed a:hover,
+.th-shell .th-move:hover,
+.th-shell .th-scenario:hover {
+  border-color: var(--foreground);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+/* Selected tiles: yellow wash + hard shadow. */
+.th-shell .th-scenario[data-on="true"],
+.th-shell .th-trio article[data-on="true"],
+.th-shell .th-bricks article[data-on="true"] {
+  background: color-mix(in oklch, var(--primary) 22%, var(--card));
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.th-shell .th-lanes button[data-on="true"] {
+  border-color: var(--foreground);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+/* Tone: full outline colour instead of side stripes. */
+.th-shell .th-verdict[data-tone],
+.th-shell .th-bricks article[data-on="true"][data-tone] {
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.th-shell .th-verdict[data-tone="good"],
+.th-shell .th-bricks article[data-on="true"][data-tone="good"],
+.th-shell .th-entity[data-tone="good"] {
+  border-color: var(--success);
+}
+
+.th-shell .th-verdict[data-tone="warn"],
+.th-shell .th-bricks article[data-on="true"][data-tone="warn"],
+.th-shell .th-entity[data-tone="warn"] {
+  border-color: var(--warning);
+}
+
+.th-shell .th-verdict[data-tone="bad"],
+.th-shell .th-bricks article[data-on="true"][data-tone="bad"],
+.th-shell .th-entity[data-tone="bad"],
+.th-shell .th-panel-bad,
+.th-shell .th-inspect.is-abuse,
+.th-shell .th-trio article[data-tone="bad"] {
+  border-color: var(--destructive);
+}
+
+.th-shell .th-entity {
+  border-top: 1.5px solid var(--foreground);
+}
+
+.th-shell .th-entity[data-tone="good"] { border-top-color: var(--success); }
+.th-shell .th-entity[data-tone="warn"] { border-top-color: var(--warning); }
+.th-shell .th-entity[data-tone="bad"] { border-top-color: var(--destructive); }
+
+.th-shell .th-debate article:nth-child(n) {
+  border-top-width: 1.5px;
+}
+
+/* Risk rows and the investigation board: light red wash, dark red text. */
+.th-shell .th-score tr.is-risk td {
+  background: color-mix(in oklch, var(--destructive) 7%, transparent);
+}
+
+.th-shell .th-investigator {
+  background: color-mix(in oklch, var(--destructive) 7%, var(--card));
+  border-color: var(--destructive);
+}
+
+/* Banner: neutral info strip, not a green wash. */
+.th-shell .th-banner {
+  background: var(--card);
+  color: var(--foreground);
+}
+
+/* Demo guide: floating ink bar so it never reads as page content. */
+.th-shell .th-demo {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.th-shell .th-demo p {
+  color: color-mix(in oklch, var(--background) 70%, transparent) !important;
+}
+
+.th-shell .th-demo li {
+  background: color-mix(in oklch, var(--background) 25%, transparent);
+}
+
+.th-shell .th-demo li[data-on="true"] {
+  background: var(--primary);
+}
+
+/* Canvases (map, flow, footprint): second neutral layer behind the drawing. */
+.th-shell .th-flow .react-flow,
+.th-shell .th-map,
+.th-shell .th-foot,
+.th-shell .th-stage-wide {
+  background: #f3f3ee;
+}
+
+.th-shell .th-bars i {
+  background: var(--chart-2);
+}
+
+.th-shell .th-bars i[data-hot="true"] {
+  background: var(--foreground);
+}
+
+} /* @layer components */

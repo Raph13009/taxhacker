@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { sources } from "@/taxhacker/data/engine";
 import { useTaxHacker } from "@/taxhacker/state/store";
 
@@ -17,9 +18,9 @@ export function IntelView() {
             URL. No decree was written by the model.
           </p>
         </div>
-        <button className="th-btn th-btn-ledger" type="button" onClick={runScan} disabled={scanStatus === "running"}>
+        <Button onClick={runScan} disabled={scanStatus === "running"}>
           {scanStatus === "running" ? "Scanning…" : "Run fiscal scan"}
-        </button>
+        </Button>
       </header>
       {scanLines.length > 0 && (
         <ol className="th-log">
