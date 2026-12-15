@@ -1,19 +1,34 @@
 "use client";
 
+import { weeklyBrief } from "@/taxhacker/data/engine";
 import { when } from "@/taxhacker/lib/format";
 import { useTaxHacker } from "@/taxhacker/state/store";
 import { PageTitle, Switch } from "@/taxhacker/components/ui-bits";
 
 export function AutomationsView() {
-  const { data, toggleAutomation } = useTaxHacker();
+  const { data, toggleAutomation, runScan, scanStatus } = useTaxHacker();
   const weekly = data.automations.find((a) => a.id === "auto-weekly");
 
   return (
     <>
-      <PageTitle title="Automations">
-        Weekly close scan is Monday 08:00 Europe/Paris. Toggles are session-only. Nothing is sent until a mail provider
-        is configured.
+      <PageTitle title="Monday intelligence">
+        Every Monday 08:00 Europe/Paris the scan rereads the company file and the seeded sources, then rewrites the
+        brief. Nothing is emailed until a provider is configured.
       </PageTitle>
+      <section className="th-card">
+        <div className="th-card-h">
+          <h2>This week’s brief</h2>
+          <button className="th-btn th-btn-ledger" type="button" onClick={runScan} disabled={scanStatus === "running"}>
+            {scanStatus === "running" ? "Scanning…" : "Run fiscal scan"}
+          </button>
+        </div>
+        <ol className="th-log">
+          {weeklyBrief.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ol>
+        <p className="th-aside">Simulated brief from the seeded corpus. Not a filing memo.</p>
+      </section>
       {weekly && (
         <section className="th-card" style={{ display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
           <div>

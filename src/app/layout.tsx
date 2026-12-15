@@ -19,7 +19,7 @@ const mono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: { default: "TaxHacker", template: "%s · TaxHacker" },
-  description: "Tax intelligence copilot for European finance teams. Hackathon POC with sample data.",
+  description: "Reverse-engineer a company's legally defensible tax architecture. Hackathon POC. Simulated figures.",
   robots: { index: false, follow: false },
 };
 

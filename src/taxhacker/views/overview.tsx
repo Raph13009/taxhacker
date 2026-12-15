@@ -1,104 +1,182 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
+import { Scatter, ScatterChart, ResponsiveContainer, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
+import { StructureGraph } from "@/taxhacker/components/structure-graph";
 import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+  books,
+  currentTax,
+  defaultConstraints,
+  dossier,
+  price,
+  rank,
+  RATES,
+  scenarios,
+  sources,
+} from "@/taxhacker/data/engine";
+import { eur, rate } from "@/taxhacker/lib/format";
 import { thHref } from "@/taxhacker/lib/base";
-import { eur, pct } from "@/taxhacker/lib/format";
 import { useTaxHacker } from "@/taxhacker/state/store";
-import { PageTitle, RiskChip, StatusChip } from "@/taxhacker/components/ui-bits";
+
+const uncertaintyX = { low: 1, medium: 2, high: 3 };
 
 export function OverviewView() {
-  const { data } = useTaxHacker();
-  const ready = data.opportunities.filter((o) => o.status === "ready").reduce((s, o) => s + Math.max(0, o.impactEur), 0);
+  const { scanStatus, scanLines, runScan } = useTaxHacker();
+  const priced = useMemo(() => scenarios.map(price), []);
+  const phoenix = priced.find((s) => s.id === "phoenix")!;
+  const ledger = priced.find((s) => s.id === "ledger")!;
+  const open = rank(defaultConstraints).filter((s) => s.open);
+  const scanned = scanStatus === "done";
+
+  const metrics = [
+    { label: "Current effective rate", value: rate(RATES.corporate), hint: "CGI art. 219, 25% on the mock profit" },
+    { label: "Lowest modeled rate", value: rate(phoenix.etrUpper), hint: "Phoenix upper bound. Not validated." },
+    { label: "Current annual tax", value: eur(currentTax), hint: `On €${(books.profitBeforeTax / 1_000_000).toFixed(1)}m profit` },
+    { label: "Lowest modeled tax", value: eur(phoenix.upperTax), hint: "Only if licence + credit both survive" },
+    { label: "Modeled annual delta", value: eur(phoenix.upperSaving), hint: "Upper bound, before the inspector's cut" },
+    { label: "5-year surviving case", value: eur(ledger.fiveYearSurviving), hint: "Ledger, if the research file holds" },
+    { label: "Scenarios priced", value: String(scenarios.length), hint: scanned ? "Scan finished" : "Waiting for the fiscal scan" },
+    { label: "Sources attached", value: String(sources.length), hint: "Official URLs only. No invented citations." },
+  ];
+
+  const dots = priced.map((s) => ({
+    x: uncertaintyX[s.uncertainty],
+    y: s.upperSaving,
+    z: 80,
+    name: s.codename,
+  }));
 
   return (
-    <>
-      <PageTitle title="Close file, Nordlys SAS">
-        Sample company, FY2025. Figures are mocked. This is not tax advice. Ready-to-file items: {eur(ready)}.
-      </PageTitle>
-      <div className="th-banner">
-        Demo mode · no API keys required · persistence is this browser session only
-      </div>
-      <div className="th-grid th-kpis">
-        {data.kpis.map((k) => (
-          <article key={k.id} className="th-card th-kpi" data-tone={k.tone}>
-            <div className="label">{k.label}</div>
-            <div className="value">{k.value}</div>
-            <div className="hint">{k.hint}</div>
+    <div className="th-term">
+      <header className="th-term-head">
+        <div>
+          <p className="th-kicker">Reverse-engineer the company · simulated</p>
+          <h1>{dossier.name}</h1>
+          <p>
+            {dossier.people} Profit before tax {eur(books.profitBeforeTax)}. {dossier.objective}
+          </p>
+        </div>
+        <div className="th-top-actions">
+          <Link className="th-btn" href={thHref("/lab")}>
+            Architecture lab
+          </Link>
+        <button className="th-btn th-btn-ledger" type="button" onClick={runScan} disabled={scanStatus === "running"}>
+          {scanStatus === "running" ? "Scanning…" : scanStatus === "done" ? "Rerun fiscal scan" : "Run fiscal scan"}
+        </button>
+        </div>
+      </header>
+
+      <div className="th-metrics">
+        {metrics.map((m) => (
+          <article key={m.label}>
+            <span>{m.label}</span>
+            <strong>{m.value}</strong>
+            <small>{m.hint}</small>
           </article>
         ))}
       </div>
-      <div className="th-grid th-two">
+
+      <div className="th-split">
         <section className="th-card">
-          <h2 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 550 }}>Opportunity ledger</h2>
-          <div className="th-scroll">
-          <table className="th-table">
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Impact</th>
-                <th>Status</th>
-                <th>Agent</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.opportunities.map((o) => (
-                <tr key={o.id}>
-                  <td>
-                    <div>{o.title}</div>
-                    <div style={{ color: "var(--th-fog)", fontSize: 12, marginTop: 4 }}>{o.legalBasis}</div>
-                  </td>
-                  <td className="th-mono">{eur(o.impactEur)}</td>
-                  <td>
-                    <StatusChip status={o.status} />
-                  </td>
-                  <td>
-                    <Link href={thHref(`/agents/${o.agent}`)} style={{ color: "var(--th-fog)" }}>
-                      {o.agent}
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="th-card-h">
+            <h2>Architectures</h2>
+            <Link href={thHref("/structure")}>Open the simulator</Link>
           </div>
+          {scanned ? (
+            <ol className="th-rank">
+              {open.map((s, i) => (
+                <li key={s.id}>
+                  <em>{i + 1}</em>
+                  <div>
+                    <strong>{s.codename}</strong>
+                    <span>{s.modeLabel}</span>
+                    <p>{s.thesis}</p>
+                  </div>
+                  <div className="th-rank-num">
+                    <b>{eur(s.upperSaving)}</b>
+                    <small>upper bound / year</small>
+                    <small>surviving {eur(s.survivingSaving)}</small>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="th-wait">The four architectures stay dark until the scan reads the seeded sources.</p>
+          )}
+          {scanLines.length > 0 && (
+            <ol className="th-log">
+              {scanLines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ol>
+          )}
         </section>
+
         <section className="th-card">
-          <h2 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 550 }}>Revenue vs payroll</h2>
-          <div style={{ height: 240 }}>
+          <div className="th-card-h">
+            <h2>Frontier</h2>
+            <span>uncertainty → savings</span>
+          </div>
+          {scanned ? (
+          <div className="th-chart">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data.monthly} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid stroke="#243044" vertical={false} />
-                <XAxis dataKey="month" stroke="#8a97ab" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis
+              <ScatterChart margin={{ top: 12, right: 12, bottom: 8, left: 0 }}>
+                <XAxis
+                  dataKey="x"
+                  type="number"
+                  domain={[0.5, 3.5]}
+                  ticks={[1, 2, 3]}
+                  tickFormatter={(v) => (v === 1 ? "low" : v === 2 ? "med" : "high")}
                   stroke="#8a97ab"
-                  fontSize={12}
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  dataKey="y"
+                  stroke="#8a97ab"
+                  fontSize={11}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v) => `${Math.round(v / 1000)}k`}
                 />
+                <ZAxis dataKey="z" range={[80, 80]} />
                 <Tooltip
+                  cursor={{ strokeDasharray: "3 3" }}
                   contentStyle={{ background: "#101826", border: "1px solid #243044", borderRadius: 8 }}
-                  formatter={(v: number) => eur(v)}
+                  formatter={(v, key) => (key === "y" ? eur(Number(v)) : v)}
+                  labelFormatter={() => "Modeled upper bound"}
                 />
-                <Area type="monotone" dataKey="revenue" stroke="#3ddc97" fill="rgba(61,220,151,0.16)" />
-                <Area type="monotone" dataKey="payroll" stroke="#8a97ab" fill="rgba(138,151,171,0.12)" />
-              </AreaChart>
+                <Scatter data={dots} fill="#3ddc97" />
+              </ScatterChart>
             </ResponsiveContainer>
           </div>
-          <p style={{ color: "var(--th-fog)", fontSize: 13, margin: "10px 0 0" }}>
-            Agents last ran {pct(0.94)} ledger coverage. December is still open.
-          </p>
+          ) : (
+            <p className="th-wait">The frontier plots after the scan.</p>
+          )}
+          <StructureGraph nodes={scenarios[0].graph.nodes} edges={scenarios[0].graph.edges} />
+          <p className="th-aside">Current graph. Alternative drawings are in the simulator. Nothing here is a filing position.</p>
         </section>
       </div>
-    </>
+
+      <section className="th-card">
+        <div className="th-card-h">
+          <h2>Fiscal intelligence</h2>
+          <Link href={thHref("/intel")}>All sources</Link>
+        </div>
+        <div className="th-feed">
+          {sources.slice(0, 3).map((s) => (
+            <a key={s.id} href={s.url} target="_blank" rel="noreferrer">
+              <strong>{s.title}</strong>
+              <span>
+                Published {s.published} · Effective {s.effective}
+              </span>
+              <p>{s.note}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

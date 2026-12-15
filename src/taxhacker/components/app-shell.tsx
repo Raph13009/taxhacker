@@ -5,15 +5,17 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   BookOpen,
-  Bot,
   CalendarClock,
+  Cpu,
+  Globe,
   LayoutDashboard,
   Menu,
+  Network,
   Play,
+  Radar,
+  Scale,
   Settings,
-  Shield,
   Store,
-  Waypoints,
   X,
 } from "lucide-react";
 import { thHref } from "@/taxhacker/lib/base";
@@ -21,13 +23,15 @@ import { demoSteps } from "@/taxhacker/lib/demo-steps";
 import { useTaxHacker } from "@/taxhacker/state/store";
 
 const NAV = [
-  { href: thHref("/"), label: "Overview", icon: LayoutDashboard },
-  { href: thHref("/agents"), label: "Agents", icon: Bot },
+  { href: thHref("/"), label: "Terminal", icon: LayoutDashboard },
+  { href: thHref("/lab"), label: "Lab", icon: Globe },
+  { href: thHref("/structure"), label: "Structure", icon: Network },
+  { href: thHref("/strategy"), label: "Strategy", icon: Cpu },
+  { href: thHref("/redteam"), label: "Red team", icon: Scale },
+  { href: thHref("/intel"), label: "Intel", icon: Radar },
   { href: thHref("/knowledge"), label: "Knowledge", icon: BookOpen },
-  { href: thHref("/audit"), label: "Audit trail", icon: Shield },
-  { href: thHref("/frontier"), label: "Tax Frontier", icon: Waypoints },
-  { href: thHref("/marketplace"), label: "Marketplace", icon: Store },
-  { href: thHref("/automations"), label: "Automations", icon: CalendarClock },
+  { href: thHref("/marketplace"), label: "Connectors", icon: Store },
+  { href: thHref("/automations"), label: "Monday", icon: CalendarClock },
   { href: thHref("/settings"), label: "Settings", icon: Settings },
 ];
 
@@ -60,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </button>
         <Link href={thHref("/")} className="th-mark" onClick={() => setOpen(false)}>
           <strong>TaxHacker</strong>
-          <span>POC</span>
+          <span>Reverse-engineer</span>
         </Link>
         <nav className="th-nav">
           {NAV.map((item) => {

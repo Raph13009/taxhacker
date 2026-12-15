@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { scanScript } from "@/taxhacker/data/engine";
 import { getSeed } from "@/taxhacker/data/seed";
 import { freshRun } from "@/taxhacker/data/agents";
 import { searchKnowledge } from "@/taxhacker/data/knowledge";
@@ -41,6 +42,9 @@ type Store = {
   toggleAutomation: (id: string) => void;
   patchSettings: (p: Partial<Settings>) => void;
   reset: () => void;
+  scanStatus: "idle" | "running" | "done";
+  scanLines: string[];
+  runScan: () => void;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -59,7 +63,10 @@ export function TaxHackerProvider({ children }: { children: ReactNode }) {
   const [lastQuery, setLastQuery] = useState("");
   const [querying, setQuerying] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [scanStatus, setScanStatus] = useState<"idle" | "running" | "done">("idle");
+  const [scanLines, setScanLines] = useState<string[]>([]);
   const knowledgeSeq = useRef(0);
+  const scanTimers = useRef<number[]>([]);
 
   useEffect(() => {
     try {
@@ -220,7 +227,25 @@ export function TaxHackerProvider({ children }: { children: ReactNode }) {
     setData((d) => ({ ...d, settings: { ...d.settings, ...p } }));
   }, []);
 
+  const runScan = useCallback(() => {
+    scanTimers.current.forEach((id) => window.clearTimeout(id));
+    scanTimers.current = [];
+    setScanStatus("running");
+    setScanLines([]);
+    scanScript.forEach((line, index) => {
+      const timer = window.setTimeout(() => {
+        setScanLines((prev) => (prev.includes(line) ? prev : [...prev, line]));
+        setScanStatus(index === scanScript.length - 1 ? "done" : "running");
+      }, 700 * (index + 1));
+      scanTimers.current.push(timer);
+    });
+  }, []);
+
   const reset = useCallback(() => {
+    scanTimers.current.forEach((id) => window.clearTimeout(id));
+    scanTimers.current = [];
+    setScanStatus("idle");
+    setScanLines([]);
     sessionStorage.removeItem(KEY);
     setDemoOn(false);
     setDemoIndex(0);
@@ -263,6 +288,9 @@ export function TaxHackerProvider({ children }: { children: ReactNode }) {
       toggleAutomation,
       patchSettings,
       reset,
+      scanStatus,
+      scanLines,
+      runScan,
     }),
     [
       data,
@@ -278,6 +306,9 @@ export function TaxHackerProvider({ children }: { children: ReactNode }) {
       toggleAutomation,
       patchSettings,
       reset,
+      scanStatus,
+      scanLines,
+      runScan,
     ],
   );
 

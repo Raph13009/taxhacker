@@ -12,6 +12,10 @@ export function pct(n: number) {
   return `${Math.round(n * 100)}%`;
 }
 
+export function rate(n: number) {
+  return `${(n * 100).toFixed(1)}%`;
+}
+
 export function when(iso: string) {
   if (!iso) return "—";
   const d = new Date(iso);
