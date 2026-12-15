@@ -83,7 +83,7 @@ export function OverviewView() {
         <section className="th-card">
           <div className="th-card-h">
             <h2>Architectures</h2>
-            <Link href={thHref("/structure")}>Open the simulator</Link>
+            <Link href={thHref("/scenarios/structure")}>Open the simulator</Link>
           </div>
           {scanned ? (
             <ol className="th-rank">
@@ -165,7 +165,7 @@ export function OverviewView() {
       <section className="th-card">
         <div className="th-card-h">
           <h2>Fiscal intelligence</h2>
-          <Link href={thHref("/intel")}>All sources</Link>
+          <Link href={thHref("/law")}>All sources</Link>
         </div>
         <div className="th-feed">
           {sources.slice(0, 3).map((s) => (

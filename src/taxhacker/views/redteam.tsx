@@ -34,7 +34,7 @@ export function RedTeamView() {
               variant="outline"
               className={current ? "bg-primary font-semibold shadow-hard-sm hover:bg-primary" : undefined}
             >
-              <Link href={thHref(`/redteam?scenario=${s.id}`)} aria-current={current ? "page" : undefined}>
+              <Link href={thHref(`/scenarios/red-team?scenario=${s.id}`)} aria-current={current ? "page" : undefined}>
                 {s.codename.replace("Project ", "")}
               </Link>
             </Button>

@@ -3,54 +3,27 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  BookOpen,
-  CalendarClock,
-  Cpu,
-  Globe,
-  LayoutDashboard,
-  Menu,
-  Network,
-  Play,
-  Radar,
-  Scale,
-  Settings,
-  Store,
-  X,
-} from "lucide-react";
+import { Menu, Play, X } from "lucide-react";
 import { Logo } from "@/components/brand";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { thHref } from "@/taxhacker/lib/base";
 import { demoSteps } from "@/taxhacker/lib/demo-steps";
+import { NAV, activeSection, activeTab } from "@/taxhacker/lib/nav";
 import { useTaxHacker } from "@/taxhacker/state/store";
+import { Toaster } from "@/components/ui/sonner";
+import { FileDropOverlay } from "@/taxhacker/components/file-drop";
 
 /** Outline button on the ink demo bar. */
 const ON_INK = "border-background/45 bg-transparent text-background hover:bg-background/10 hover:text-background";
-
-const NAV = [
-  { href: thHref("/"), label: "Terminal", icon: LayoutDashboard },
-  { href: thHref("/lab"), label: "Lab", icon: Globe },
-  { href: thHref("/structure"), label: "Structure", icon: Network },
-  { href: thHref("/strategy"), label: "Strategy", icon: Cpu },
-  { href: thHref("/redteam"), label: "Red team", icon: Scale },
-  { href: thHref("/intel"), label: "Intel", icon: Radar },
-  { href: thHref("/knowledge"), label: "Knowledge", icon: BookOpen },
-  { href: thHref("/marketplace"), label: "Connectors", icon: Store },
-  { href: thHref("/automations"), label: "Monday", icon: CalendarClock },
-  { href: thHref("/settings"), label: "Settings", icon: Settings },
-];
-
-function isActive(pathname: string, href: string) {
-  if (href === thHref("/")) return pathname === href;
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { data, demoOn, demoIndex, setDemoOn, setDemoIndex } = useTaxHacker();
   const [open, setOpen] = useState(false);
   const step = demoSteps[demoIndex];
+  const section = activeSection(pathname);
+  const tab = section ? activeTab(pathname, section) : undefined;
 
   useEffect(() => {
     if (!open) return;
@@ -84,7 +57,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                data-active={isActive(pathname, item.href)}
+                data-active={item === section}
+                aria-current={item === section ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
                 <Icon />
@@ -140,7 +114,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
           </div>
         </header>
-        <div className="th-body">{children}</div>
+        <div className="th-body">
+          {section?.tabs && (
+            <nav className="th-tabs" aria-label={section.label}>
+              {section.tabs.map((t) => (
+                <Link key={t.href} href={t.href} data-active={t === tab} aria-current={t === tab ? "page" : undefined}>
+                  {t.label}
+                </Link>
+              ))}
+            </nav>
+          )}
+          {children}
+        </div>
         {demoOn && step && (
           <div className="th-demo" role="region" aria-label="Demo guide">
             <div>
@@ -179,6 +164,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
       </div>
+      <FileDropOverlay />
+      <Toaster theme="light" position="bottom-right" />
     </div>
   );
 }

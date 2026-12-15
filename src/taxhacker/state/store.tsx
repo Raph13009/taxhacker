@@ -50,6 +50,18 @@ type Store = {
 const Ctx = createContext<Store | null>(null);
 const KEY = "taxhacker-demo-v1";
 
+/** Page count read from the raw PDF: the page tree's /Count, else the number of page objects. */
+function countPdfPages(buf: ArrayBuffer | null): number | undefined {
+  if (!buf) return undefined;
+  const raw = new TextDecoder("latin1").decode(buf);
+  const counts = [...raw.matchAll(/\/Type\s*\/Pages\b[^>]*?\/Count\s+(\d+)|\/Count\s+(\d+)[^>]*?\/Type\s*\/Pages\b/g)].map((m) =>
+    Number(m[1] ?? m[2]),
+  );
+  if (counts.length) return Math.max(...counts);
+  const objects = raw.match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length ?? 0;
+  return objects || undefined;
+}
+
 function cloneBootstrap(): Bootstrap {
   return structuredClone(getSeed());
 }
@@ -174,11 +186,14 @@ export function TaxHackerProvider({ children }: { children: ReactNode }) {
 
   const addUpload = useCallback(
     async (file: File) => {
-      const text = file.size < 400_000 ? await file.text().catch(() => "") : "";
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+      const isText = !isPdf && (file.type.startsWith("text/") || /\.(csv|tsv|txt|json|md|xml)$/i.test(file.name));
+      const text = isText && file.size < 400_000 ? await file.text().catch(() => "") : "";
+      const pages = isPdf && file.size < 20_000_000 ? countPdfPages(await file.arrayBuffer().catch(() => null)) : undefined;
       const res = await fetch("/api/upload", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: file.name, size: file.size, type: file.type, text: text.slice(0, 8000) }),
+        body: JSON.stringify({ name: file.name, size: file.size, type: file.type, text: text.slice(0, 8000), pages }),
       });
       if (!res.ok) {
         const err = (await res.json().catch(() => ({}))) as { error?: string };

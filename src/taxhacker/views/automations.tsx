@@ -12,7 +12,7 @@ export function AutomationsView() {
 
   return (
     <>
-      <PageTitle title="Monday intelligence">
+      <PageTitle title="Monday brief">
         Every Monday 08:00 Europe/Paris the scan rereads the company file and the seeded sources, then rewrites the
         brief. Nothing is emailed until a provider is configured.
       </PageTitle>
