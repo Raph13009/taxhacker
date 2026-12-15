@@ -34,7 +34,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-6">
       <div className="min-w-0">
-        <h1 className="font-heading text-[32px] leading-[1.1] font-bold tracking-[-0.04em] text-balance">{title}</h1>
+        <h1 className="font-heading text-[34px] leading-[1.05] font-bold tracking-[-0.04em] text-balance">{title}</h1>
         {tag ? <div className="num mt-2 inline-block border-[1.5px] border-foreground px-1.5 py-0.5 text-[11px]">{tag}</div> : null}
         {children ? <p className="mt-2 max-w-[62ch] text-muted-foreground">{children}</p> : null}
       </div>
@@ -65,16 +65,16 @@ export function KpiCard({ label, value, hint, tone = "neutral" }: Pick<Kpi, "lab
   );
 }
 
-const STATUS: Record<FindingStatus, { label: string; className: string }> = {
-  ready: { label: "Ready", className: "bg-success/12 text-success" },
-  "needs-evidence": { label: "Needs evidence", className: "bg-warning/14 text-warning" },
-  identified: { label: "Identified", className: "bg-muted text-muted-foreground" },
-  dismissed: { label: "Dismissed", className: "bg-muted text-muted-foreground line-through" },
+const STATUS: Record<FindingStatus, { label: string; variant: "success" | "warning" | "muted"; className?: string }> = {
+  ready: { label: "Ready", variant: "success" },
+  "needs-evidence": { label: "Needs evidence", variant: "warning" },
+  identified: { label: "Identified", variant: "muted" },
+  dismissed: { label: "Dismissed", variant: "muted", className: "line-through" },
 };
 
 /** Where a finding stands in the filing pipeline. */
 export function StatusBadge({ status }: { status: FindingStatus }) {
-  return <Badge className={STATUS[status].className}>{STATUS[status].label}</Badge>;
+  return <Badge variant={STATUS[status].variant} className={STATUS[status].className}>{STATUS[status].label}</Badge>;
 }
 
 const RISK: Record<RiskLevel, string> = {

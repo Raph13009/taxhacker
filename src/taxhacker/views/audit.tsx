@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { when } from "@/taxhacker/lib/format";
 import { useTaxHacker } from "@/taxhacker/state/store";
 import { PageTitle } from "@/taxhacker/components/ui-bits";
@@ -19,7 +20,7 @@ export function AuditView() {
             <div>
               <div style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
                 <strong>{e.action}</strong>
-                <span className="th-chip th-chip-fog">{e.actor}</span>
+                <Badge variant="muted">{e.actor}</Badge>
               </div>
               <p style={{ margin: "6px 0 0", color: "var(--th-fog)" }}>{e.detail}</p>
               {e.refs.length > 0 && (

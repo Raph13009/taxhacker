@@ -1,5 +1,9 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -43,61 +47,79 @@ export function StrategyView() {
         </div>
       </header>
 
-      <div className="th-modes">
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        className="flex-wrap"
+        value={mode}
+        onValueChange={(v) => v && setMode(v as typeof mode)}
+        aria-label="Mode"
+      >
         {MODES.map((m) => (
-          <button key={m.id} type="button" data-on={mode === m.id} onClick={() => setMode(m.id)}>
+          <ToggleGroupItem key={m.id} value={m.id}>
             {m.label}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
 
       <section className="th-card th-constraints">
         <label>
           Complexity
-          <select
-            className="th-select"
+          <Select
             value={constraints.complexity}
-            onChange={(e) => setConstraints({ ...constraints, complexity: e.target.value as Constraints["complexity"] })}
+            onValueChange={(v) => setConstraints({ ...constraints, complexity: v as Constraints["complexity"] })}
           >
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
+            <SelectTrigger className="mt-1.5 w-full" aria-label="Complexity">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="low">Low</SelectItem>
+              <SelectItem value="medium">Medium</SelectItem>
+              <SelectItem value="high">High</SelectItem>
+            </SelectContent>
+          </Select>
         </label>
         <label>
           Budget {eur(constraints.budget)}
-          <input
-            type="range"
+          <Slider
+            className="mt-3"
             min={0}
             max={120000}
             step={5000}
-            value={constraints.budget}
-            onChange={(e) => setConstraints({ ...constraints, budget: Number(e.target.value) })}
+            value={[constraints.budget]}
+            onValueChange={([v]) => setConstraints({ ...constraints, budget: v })}
+            aria-label="Budget"
           />
         </label>
         <label>
           Geography
-          <select
-            className="th-select"
+          <Select
             value={constraints.mobility}
-            onChange={(e) => setConstraints({ ...constraints, mobility: e.target.value as Constraints["mobility"] })}
+            onValueChange={(v) => setConstraints({ ...constraints, mobility: v as Constraints["mobility"] })}
           >
-            <option value="france">Stay in France</option>
-            <option value="eu">A real EU office is acceptable</option>
-          </select>
+            <SelectTrigger className="mt-1.5 w-full" aria-label="Geography">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="france">Stay in France</SelectItem>
+              <SelectItem value="eu">A real EU office is acceptable</SelectItem>
+            </SelectContent>
+          </Select>
         </label>
         <label>
           Cash
-          <select
-            className="th-select"
+          <Select
             value={constraints.distribution}
-            onChange={(e) =>
-              setConstraints({ ...constraints, distribution: e.target.value as Constraints["distribution"] })
-            }
+            onValueChange={(v) => setConstraints({ ...constraints, distribution: v as Constraints["distribution"] })}
           >
-            <option value="retain">Retain in the company</option>
-            <option value="distribute">Pay the founders</option>
-          </select>
+            <SelectTrigger className="mt-1.5 w-full" aria-label="Cash">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="retain">Retain in the company</SelectItem>
+              <SelectItem value="distribute">Pay the founders</SelectItem>
+            </SelectContent>
+          </Select>
         </label>
       </section>
 
@@ -129,9 +151,9 @@ export function StrategyView() {
             </dl>
             <p className="th-aside">{s.substance}</p>
             <p className="th-aside">Not validated. A lawyer still has to sign the position.</p>
-            <Link className="th-btn" href={thHref(`/redteam?scenario=${s.id}`)}>
-              Watch the red team
-            </Link>
+            <Button asChild variant="outline" className="self-start">
+              <Link href={thHref(`/redteam?scenario=${s.id}`)}>Watch the red team</Link>
+            </Button>
           </article>
         ))}
       </div>

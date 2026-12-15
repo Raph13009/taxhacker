@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useMemo } from "react";
 import { Scatter, ScatterChart, ResponsiveContainer, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
@@ -59,12 +60,12 @@ export function OverviewView() {
           </p>
         </div>
         <div className="th-top-actions">
-          <Link className="th-btn" href={thHref("/lab")}>
-            Architecture lab
-          </Link>
-        <button className="th-btn th-btn-ledger" type="button" onClick={runScan} disabled={scanStatus === "running"}>
-          {scanStatus === "running" ? "Scanning…" : scanStatus === "done" ? "Rerun fiscal scan" : "Run fiscal scan"}
-        </button>
+          <Button asChild variant="outline">
+            <Link href={thHref("/lab")}>Architecture lab</Link>
+          </Button>
+          <Button onClick={runScan} disabled={scanStatus === "running"}>
+            {scanStatus === "running" ? "Scanning…" : scanStatus === "done" ? "Rerun fiscal scan" : "Run fiscal scan"}
+          </Button>
         </div>
       </header>
 

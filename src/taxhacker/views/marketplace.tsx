@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { when } from "@/taxhacker/lib/format";
 import { useTaxHacker } from "@/taxhacker/state/store";
@@ -57,9 +58,9 @@ export function MarketplaceView() {
           <article key={c.id} className="th-card">
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <strong>{c.name}</strong>
-              <span className={c.status === "connected" ? "th-chip th-chip-ledger" : "th-chip th-chip-amber"}>
+              <Badge variant={c.status === "connected" ? "success" : "warning"}>
                 {c.status === "connected" ? "live upload" : "Demo"}
-              </span>
+              </Badge>
             </div>
             <p style={{ color: "var(--th-fog)", marginBottom: 0 }}>{c.description}</p>
             <p className="th-mono" style={{ fontSize: 12, color: "var(--th-fog)" }}>
@@ -91,9 +92,7 @@ export function MarketplaceView() {
                 </td>
                 <td>{d.source}</td>
                 <td>
-                  <span className={d.status === "gap" ? "th-chip th-chip-amber" : "th-chip th-chip-ledger"}>
-                    {d.status}
-                  </span>
+                  <Badge variant={d.status === "gap" ? "warning" : "success"}>{d.status}</Badge>
                 </td>
                 <td style={{ color: "var(--th-fog)" }}>{d.notes}</td>
               </tr>

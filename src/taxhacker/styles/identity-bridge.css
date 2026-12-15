@@ -7,6 +7,8 @@
  * - The first block is generated from taxhacker.css (hard-coded colours, radii,
  *   soft shadows mapped to the identity). Regenerate it if taxhacker.css gains
  *   new hard-coded values; edit the hand-written block below it freely.
+ * - Buttons, badges, inputs, selects, switches, sliders and toggles are shadcn
+ *   components now (src/components/ui); their th-* rules were removed.
  * - Delete rules here as views move to shadcn/ui + components/brand.
  */
 @layer components {
@@ -41,27 +43,11 @@
 .th-shell .th-top {
   background: rgba(250, 250, 247, 0.94);
 }
-.th-shell .th-btn {
-  border-radius: 0;
-}
-.th-shell .th-btn:hover {
-  border-color: #0a0a0a;
-}
-.th-shell .th-btn:focus-visible,
-.th-shell .th-nav a:focus-visible,
-.th-shell .th-input:focus-visible {
+
+.th-shell .th-nav a:focus-visible {
   outline: 2px solid #0a0a0a;
 }
-.th-shell .th-btn-ledger {
-  background: var(--primary);
-  color: #0a0a0a;
-}
-.th-shell .th-chip {
-  border-radius: 0;
-}
-.th-shell .th-chip-fog {
-  background: #efefea;
-}
+
 .th-shell .th-card {
   border-radius: 0;
 }
@@ -70,26 +56,13 @@
   border-radius: 0;
   color: #0a0a0a;
 }
-.th-shell .th-input,
-.th-shell .th-select,
-.th-shell .th-textarea {
-  background: #ffffff;
-  border-radius: 0;
-}
+
 .th-shell .th-drop {
   border: 1px dashed #55554f;
   border-radius: 0;
   background: #ffffff;
 }
-.th-shell .th-switch {
-  background: #0a0a0a;
-}
-.th-shell .th-switch[data-on="true"] {
-  background: var(--primary);
-}
-.th-shell .th-switch i {
-  background: #ffffff;
-}
+
 .th-shell .th-demo {
   background: #ffffff;
   border-radius: 0;
@@ -133,15 +106,7 @@
 .th-shell .th-feed a:hover {
   border-color: #138a3f;
 }
-.th-shell .th-modes button,
-.th-shell .th-modes a {
-  border-radius: 0;
-}
-.th-shell .th-modes button[data-on="true"],
-.th-shell .th-modes a[data-on="true"] {
-  background: var(--primary);
-  color: #0a0a0a;
-}
+
 .th-shell .th-graph {
   background: linear-gradient(rgba(10, 10, 10, 0.07) 1px, transparent 1px),
     linear-gradient(90deg, rgba(10, 10, 10, 0.07) 1px, transparent 1px);
@@ -181,13 +146,7 @@
   border-radius: 0;
   background: #ffffff;
 }
-.th-shell .th-intensity button {
-  background: #ffffff;
-  border-radius: 0;
-}
-.th-shell .th-intensity button[data-on="true"] {
-  border-color: #0a0a0a;
-}
+
 .th-shell .th-map {
   background: #f3f3ee;
   border-radius: 0;
@@ -243,14 +202,7 @@
   border-radius: 0;
   background: #ffffff;
 }
-.th-shell .th-pills button {
-  background: #ffffff;
-  border-radius: 0;
-}
-.th-shell .th-pills button[data-on="true"] {
-  background: var(--primary);
-  color: #0a0a0a;
-}
+
 .th-shell .th-flow-wrap,
 .th-shell .th-waterfall,
 .th-shell .th-verdict,
@@ -308,13 +260,7 @@
   border-radius: 0;
   background: #ffffff;
 }
-.th-shell .th-palette button {
-  background: #ffffff;
-  border-radius: 0;
-}
-.th-shell .th-palette button[data-tone="good"][data-on="true"] {
-  border-color: #0a0a0a;
-}
+
 .th-shell .th-stage {
   border-radius: 0;
 }
@@ -369,18 +315,7 @@
   border-radius: 0;
   background: #ffffff;
 }
-.th-shell .th-switch {
-  background: #0a0a0a;
-}
-.th-shell .th-switch i {
-  background: #55554f;
-}
-.th-shell .th-switch[aria-pressed="true"] {
-  background: var(--primary);
-}
-.th-shell .th-switch[aria-pressed="true"] i {
-  background: #0a0a0a;
-}
+
 .th-shell .th-stage-wide {
   background: #f3f3ee;
 }
@@ -401,6 +336,28 @@
   border-radius: 0;
 }
 .th-shell .th-lab .th-entity {
+  border-radius: 0;
+}
+
+.th-shell .th-face {
+  border-radius: 0;
+  background: #ffffff;
+}
+.th-shell .th-module {
+  background: #ffffff;
+}
+.th-shell .th-stage-main,
+.th-shell .th-module {
+  border-radius: 0;
+  background: #f3f3ee;
+}
+.th-shell .th-case p {
+  color: #8a2410;
+}
+.th-shell .th-case {
+  background: rgba(232, 64, 31, 0.08);
+}
+.th-shell .th-library button[data-pick="true"] {
   border-radius: 0;
 }
 
@@ -618,55 +575,6 @@
 
 /* ---------- Controls ---------- */
 
-.th-shell .th-btn {
-  border: 1.5px solid var(--foreground);
-  background: var(--card);
-  color: var(--foreground);
-  font-weight: 500;
-  transition: background-color 150ms ease-out, transform 120ms ease-out, box-shadow 120ms ease-out;
-}
-
-.th-shell .th-btn:hover {
-  background: var(--muted);
-}
-
-.th-shell .th-btn-ledger {
-  background: var(--primary);
-  color: var(--primary-foreground);
-  box-shadow: var(--shadow-hard-sm);
-  font-weight: 600;
-}
-
-.th-shell .th-btn-ledger:hover {
-  background: color-mix(in oklch, var(--primary), white 25%);
-  filter: none;
-}
-
-.th-shell .th-btn-ledger:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
-
-.th-shell .th-btn:disabled {
-  opacity: 0.5;
-  box-shadow: none;
-}
-
-.th-shell .th-chip {
-  border-radius: 0;
-  font-family: var(--app-mono);
-  font-size: 11px;
-  font-weight: 500;
-  padding: 2px 7px;
-}
-
-.th-shell .th-chip-ledger {
-  color: var(--success);
-}
-
-.th-shell .th-input,
-.th-shell .th-select,
-.th-shell .th-textarea,
 .th-shell .th-bricks select {
   border: 1.5px solid var(--foreground);
   background: var(--card);
@@ -676,61 +584,80 @@
   accent-color: var(--foreground);
 }
 
-/* Switch: one clean model (taxhacker.css defines two that collide). Ink outline, yellow when on. */
-.th-shell .th-switch {
-  position: relative;
-  width: 40px;
-  height: 22px;
-  padding: 0;
+/* Lab (one-screen board): faces, brick library, stage and module card. */
+.th-shell .th-face,
+.th-shell .th-stage-main,
+.th-shell .th-module {
   border: 1.5px solid var(--foreground);
-  border-radius: 999px;
+}
+
+.th-shell .th-face {
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.th-shell .th-stage-main {
+  box-shadow: var(--shadow-hard);
+}
+
+.th-shell .th-module {
+  background: var(--card);
+  box-shadow: var(--shadow-hard);
+}
+
+.th-shell .th-module[data-tone="good"] { border-color: var(--success); }
+.th-shell .th-module[data-tone="warn"] { border-color: var(--warning); }
+.th-shell .th-module[data-tone="bad"] { border-color: var(--destructive); }
+
+.th-shell .th-library button {
+  transition: background-color 150ms ease-out;
+}
+
+.th-shell .th-library button:hover {
   background: var(--muted);
 }
 
-.th-shell .th-switch i {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 15px;
-  height: 15px;
-  margin: 0;
+.th-shell .th-library button[data-pick="true"] {
+  border: 1.5px solid var(--foreground);
+  background: color-mix(in oklch, var(--primary) 22%, var(--card));
+}
+
+/* Mini switch inside each brick row: same model as <Switch size="sm">. */
+.th-shell .th-library i {
+  border-radius: 999px;
+  border: 1.5px solid var(--foreground);
+  background: var(--muted);
+}
+
+.th-shell .th-library i::after {
+  top: 1px;
+  left: 1px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: var(--card);
   box-shadow: 0 0 0 1.5px var(--foreground);
   transition: left 150ms ease-out;
 }
 
-.th-shell .th-switch[data-on="true"],
-.th-shell .th-switch[aria-pressed="true"],
-.th-shell .th-bricks article[data-tone] .th-switch[aria-pressed="true"] {
+.th-shell .th-library button[data-on="true"] i,
+.th-shell .th-library button[data-on="true"][data-tone] i {
   background: var(--primary);
 }
 
-.th-shell .th-switch[data-on="true"] i,
-.th-shell .th-switch[aria-pressed="true"] i {
-  left: calc(100% - 17px);
-  margin: 0;
+.th-shell .th-library button[data-on="true"] i::after {
+  left: 13px;
   background: var(--foreground);
 }
 
-/* Toggle groups: selected = yellow fill + ink outline. */
-.th-shell .th-pills button,
-.th-shell .th-modes a,
-.th-shell .th-intensity button,
-.th-shell .th-lanes button,
-.th-shell .th-palette button {
+.th-shell .th-case {
+  border-top: 1.5px solid var(--destructive);
+}
+
+/* Lab lanes: outlined tabs, selected keeps its tone tint. */
+.th-shell .th-lanes button {
   border: 1.5px solid var(--foreground);
   background: var(--card);
   color: var(--foreground);
-}
-
-.th-shell .th-pills button[data-on="true"],
-.th-shell .th-modes a[data-on="true"],
-.th-shell .th-intensity button[data-on="true"] {
-  background: var(--primary);
-  color: var(--primary-foreground);
-  border-color: var(--foreground);
-  box-shadow: var(--shadow-hard-sm);
 }
 
 /* ---------- Surfaces: one outline weight, hard shadow on top-level blocks ---------- */
@@ -873,17 +800,6 @@
 
 .th-shell .th-demo p {
   color: color-mix(in oklch, var(--background) 70%, transparent) !important;
-}
-
-.th-shell .th-demo .th-btn:not(.th-btn-ledger) {
-  background: transparent;
-  color: var(--background);
-  border-color: color-mix(in oklch, var(--background) 45%, transparent);
-}
-
-.th-shell .th-demo .th-btn-ledger {
-  border-color: var(--primary);
-  box-shadow: none;
 }
 
 .th-shell .th-demo li {

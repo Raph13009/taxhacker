@@ -19,9 +19,14 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/brand";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { thHref } from "@/taxhacker/lib/base";
 import { demoSteps } from "@/taxhacker/lib/demo-steps";
 import { useTaxHacker } from "@/taxhacker/state/store";
+
+/** Outline button on the ink demo bar. */
+const ON_INK = "border-background/45 bg-transparent text-background hover:bg-background/10 hover:text-background";
 
 const NAV = [
   { href: thHref("/"), label: "Terminal", icon: LayoutDashboard },
@@ -60,9 +65,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="th-shell">
       {open && <button className="th-scrim" type="button" aria-label="Close menu" onClick={() => setOpen(false)} />}
       <aside className="th-rail" data-open={open}>
-        <button className="th-btn th-rail-close" type="button" onClick={() => setOpen(false)} aria-label="Close menu">
-          <X size={16} /> Close
-        </button>
+        <Button
+          variant="outline"
+          className="hidden self-end border-sidebar-foreground/40 bg-transparent text-sidebar-foreground hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground max-[1080px]:inline-flex"
+          onClick={() => setOpen(false)}
+          aria-label="Close menu"
+        >
+          <X /> Close
+        </Button>
         <Link href={thHref("/")} className="th-mark" onClick={() => setOpen(false)}>
           <Logo />
           <span>Reverse-engineer</span>
@@ -94,9 +104,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="th-main">
         <header className="th-top">
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <button className="th-btn th-menu" type="button" onClick={() => setOpen((v) => !v)} aria-label="Menu">
-              {open ? <X size={16} /> : <Menu size={16} />}
-            </button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="hidden max-[1080px]:inline-flex"
+              onClick={() => setOpen((v) => !v)}
+              aria-label="Menu"
+              aria-expanded={open}
+            >
+              {open ? <X /> : <Menu />}
+            </Button>
             <div className="th-top-meta">
               <strong>
                 {data.settings.companyDisplay} · {data.company.contact.role}
@@ -107,19 +124,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="th-top-actions">
-            <span className="th-chip th-chip-ledger th-chip-desktop">Demo data</span>
-            <button
-              className={demoOn ? "th-btn" : "th-btn th-btn-ledger"}
-              type="button"
+            <Badge variant="outline" className="max-[1080px]:hidden">
+              Demo data
+            </Badge>
+            <Button
+              variant={demoOn ? "outline" : "default"}
               onClick={() => {
                 setDemoOn(true);
                 setDemoIndex(0);
               }}
             >
-              <Play size={14} />
+              <Play data-icon="inline-start" />
               <span className="th-demo-label-full">3-minute demo</span>
               <span className="th-demo-label-short">Demo</span>
-            </button>
+            </Button>
           </div>
         </header>
         <div className="th-body">{children}</div>
@@ -137,25 +155,25 @@ export function AppShell({ children }: { children: ReactNode }) {
               </ol>
             </div>
             <div className="th-demo-actions" style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <Link className="th-btn th-btn-ledger" href={step.href}>
-                Open step
-              </Link>
-              <button
-                className="th-btn"
-                type="button"
+              <Button asChild className="shadow-none">
+                <Link href={step.href}>Open step</Link>
+              </Button>
+              <Button
+                variant="outline"
+                className={ON_INK}
                 disabled={demoIndex === 0}
                 onClick={() => setDemoIndex(Math.max(0, demoIndex - 1))}
               >
                 Back
-              </button>
+              </Button>
               {demoIndex < demoSteps.length - 1 ? (
-                <button className="th-btn th-btn-ledger" type="button" onClick={() => setDemoIndex(demoIndex + 1)}>
+                <Button className="shadow-none" onClick={() => setDemoIndex(demoIndex + 1)}>
                   Next
-                </button>
+                </Button>
               ) : (
-                <button className="th-btn" type="button" onClick={() => setDemoOn(false)}>
+                <Button variant="outline" className={ON_INK} onClick={() => setDemoOn(false)}>
                   Close
-                </button>
+                </Button>
               )}
             </div>
           </div>

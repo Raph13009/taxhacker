@@ -1,5 +1,8 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import { useMemo, useState } from "react";
 import { FlowSankey } from "@/taxhacker/components/flow-sankey";
 import {
@@ -245,58 +248,65 @@ function ModuleCard({
       {id === "parent" && active && (
         <label>
           Dividendes versés {eur(sim.dividends)}
-          <input type="range" min={0} max={800000} step={50000} value={sim.dividends} onChange={(event) => patch({ dividends: Number(event.target.value) })} />
+          <Slider className="my-2" min={0} max={800000} step={50000} value={[sim.dividends]} onValueChange={([v]) => patch({ dividends: v })} aria-label="Dividendes versés" />
         </label>
       )}
       {id === "cii" && active && (
         <label>
           Dépenses {eur(sim.ciiSpend)} · crédit {eur(now.cii)}
-          <input type="range" min={0} max={600000} step={20000} value={sim.ciiSpend} onChange={(event) => patch({ ciiSpend: Number(event.target.value) })} />
+          <Slider className="my-2" min={0} max={600000} step={20000} value={[sim.ciiSpend]} onValueChange={([v]) => patch({ ciiSpend: v })} aria-label="Dépenses d'innovation" />
         </label>
       )}
       {id === "depreciation" && active && (
         <label>
           Achat {eur(sim.assetCost)} · {sim.assetYears} ans · dotation {eur(now.depreciation)}
-          <input type="range" min={50000} max={500000} step={10000} value={sim.assetCost} onChange={(event) => patch({ assetCost: Number(event.target.value) })} />
+          <Slider className="my-2" min={50000} max={500000} step={10000} value={[sim.assetCost]} onValueChange={([v]) => patch({ assetCost: v })} aria-label="Prix d'achat de l'actif" />
         </label>
       )}
       {id === "merger" && active && (
         <label>
           Impôt immédiat {eur(now.mergerNow)} · reporté {eur(now.mergerLater)}
-          <button type="button" className="th-btn" onClick={() => patch({ mergerDefer: !sim.mergerDefer })}>
+          <Button variant="outline" size="sm" className="self-start" onClick={() => patch({ mergerDefer: !sim.mergerDefer })}>
             {sim.mergerDefer ? "Report" : "Immédiat"}
-          </button>
+          </Button>
         </label>
       )}
       {id === "apport" && active && (
         <label>
           Cash de cession {eur(now.apportCash)} · impôt {eur(now.apportTaxDue + now.apportDeferred)}
-          <button type="button" className="th-btn" onClick={() => patch({ apportEligible: !sim.apportEligible })}>
+          <Button variant="outline" size="sm" className="self-start" onClick={() => patch({ apportEligible: !sim.apportEligible })}>
             {sim.apportEligible ? "En report" : "Dû maintenant"}
-          </button>
+          </Button>
         </label>
       )}
       {id === "lbo" && active && (
         <label>
           Intérêts {eur(now.interest)} · dont {eur(now.denied)} non déductibles · dette restante {eur(now.debtLeft)}
-          <input type="range" min={0} max={4000000} step={100000} value={sim.lboPrincipal} onChange={(event) => patch({ lboPrincipal: Number(event.target.value) })} />
+          <Slider className="my-2" min={0} max={4000000} step={100000} value={[sim.lboPrincipal]} onValueChange={([v]) => patch({ lboPrincipal: v })} aria-label="Montant emprunté" />
         </label>
       )}
       {id === "treaty" && active && (
         <label>
           {sim.treatyCountry} · crédit {eur(now.treatyCredit)} · impôt étranger {eur(now.foreignTax)}
-          <select value={sim.treatyCountry} onChange={(event) => patch({ treatyCountry: event.target.value })}>
-            {["Allemagne", "Pays-Bas", "Espagne", "États-Unis"].map((country) => (
-              <option key={country}>{country}</option>
-            ))}
-          </select>
+          <Select value={sim.treatyCountry} onValueChange={(v) => patch({ treatyCountry: v })}>
+            <SelectTrigger className="my-2 w-full" aria-label="Pays de la convention">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {["Allemagne", "Pays-Bas", "Espagne", "États-Unis"].map((country) => (
+                <SelectItem key={country} value={country}>
+                  {country}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </label>
       )}
       {id === "andorra" && (
         <label>
-          <button type="button" className="th-btn" onClick={() => patch({ andorraOffence: !sim.andorraOffence })}>
+          <Button variant="outline" size="sm" className="self-start" onClick={() => patch({ andorraOffence: !sim.andorraOffence })}>
             {sim.andorraOffence ? "Infraction dans le dossier" : "Pas d'infraction constatée"}
-          </button>
+          </Button>
         </label>
       )}
     </aside>

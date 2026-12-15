@@ -1,5 +1,6 @@
 "use client";
 
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useState } from "react";
 import { StructureGraph } from "@/taxhacker/components/structure-graph";
 import { currentTax, price, scenarios } from "@/taxhacker/data/engine";
@@ -20,13 +21,20 @@ export function StructureView() {
           <p>{scenario.thesis}</p>
         </div>
       </header>
-      <div className="th-modes">
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        className="flex-wrap"
+        value={id}
+        onValueChange={(v) => v && setId(v as typeof id)}
+        aria-label="Scenario"
+      >
         {scenarios.map((s) => (
-          <button key={s.id} type="button" data-on={s.id === id} onClick={() => setId(s.id)}>
+          <ToggleGroupItem key={s.id} value={s.id}>
             {s.codename.replace("Project ", "")}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
       <div className="th-split">
         <section className="th-card th-graph-card">
           <StructureGraph nodes={scenario.graph.nodes} edges={scenario.graph.edges} />
