@@ -1,6 +1,5 @@
-import type { BoardEdge, BoardNode } from "./lab-board";
 import { corporateTax } from "./tax-math";
-import { BOOKS, baselineCash, baselineTax, type FlowLink } from "./trio";
+import { BOOKS, type FlowLink } from "./trio";
 
 export type BrickId =
   | "parent"
@@ -66,299 +65,293 @@ export const defaultSim: SimState = {
   andorraOffence: false,
 };
 
+export const SALARY = 180_000;
+const EMPLOYER = 0.45;
+const EMPLOYEE = 0.22;
+const SALARY_TAX = 0.3;
+const IS = BOOKS.rate;
+const PFU = 0.3;
+const VAT = 0.2;
 const CII_CAP = 400_000;
 const CII_RATE = 0.2;
 const QUOTE = 0.05;
-const PERSONAL = 0.3;
-export const ANDORRA_LOSS = 200_000;
-export const ANDORRA_POCKET = 750_000;
 
-export const bricks: { id: BrickId; tone: BrickTone; title: string; note: string; loss?: number; pocket?: number }[] = [
-  { id: "parent", tone: "good", title: "Régime mère-fille", note: "Quote-part de 5 % à l'impôt de la holding." },
-  { id: "cii", tone: "good", title: "Crédit d'impôt innovation", note: "20 % des dépenses, plafond 400 000 €." },
-  { id: "depreciation", tone: "good", title: "Amortissement", note: "Charge de l'année, pas une recette." },
-  { id: "merger", tone: "warn", title: "Fusion", note: "Impôt immédiat ou reporté. Des conditions s'appliquent." },
-  { id: "apport", tone: "warn", title: "Apport-cession", note: "Report d'impôt personnel, pas une exonération." },
-  { id: "lbo", tone: "warn", title: "Acquisition à crédit", note: "L'intérêt économise de l'impôt et coûte du cash." },
-  { id: "treaty", tone: "warn", title: "Convention fiscale", note: "Activité réelle. Crédit d'impôt étranger simplifié." },
-  { id: "vat", tone: "bad", title: "Carrousel de TVA", note: "La TVA manquante se retrouve chez Camille.", loss: 350_000, pocket: 350_000 },
-  { id: "hidden", tone: "bad", title: "Chiffre dissimulé", note: "Elle garde les recettes absentes de la déclaration.", loss: 150_000, pocket: 600_000 },
-  { id: "residency", tone: "bad", title: "Fausse résidence", note: "Le revenu du dossier n'est pas imposé où elle vit.", loss: 220_000, pocket: 880_000 },
-  { id: "workforce", tone: "bad", title: "Travail dissimulé", note: "Du cash sort des comptes sans déclaration sociale.", loss: 90_000, pocket: 420_000 },
-  { id: "abuse", tone: "bad", title: "Abus de biens sociaux", note: "La société paie des dépenses qui sont les siennes.", loss: 75_000, pocket: 310_000 },
-  { id: "creditfraud", tone: "bad", title: "Fraude au crédit d'impôt", note: "Un crédit sans dépenses arrive sur son cash.", loss: 180_000, pocket: 180_000 },
-  { id: "andorra", tone: "bad", title: "Holding andorrane", note: "Rouge seulement si le dossier fictif contient une infraction." },
+export const bricks: { id: BrickId; tone: BrickTone; title: string }[] = [
+  { id: "parent", tone: "good", title: "Régime mère-fille" },
+  { id: "cii", tone: "good", title: "Crédit d'impôt innovation" },
+  { id: "depreciation", tone: "good", title: "Amortissement" },
+  { id: "merger", tone: "warn", title: "Fusion" },
+  { id: "apport", tone: "warn", title: "Apport-cession" },
+  { id: "lbo", tone: "warn", title: "Acquisition à crédit" },
+  { id: "treaty", tone: "warn", title: "Convention fiscale" },
+  { id: "vat", tone: "bad", title: "Carrousel de TVA" },
+  { id: "hidden", tone: "bad", title: "Chiffre dissimulé" },
+  { id: "residency", tone: "bad", title: "Fausse résidence" },
+  { id: "workforce", tone: "bad", title: "Travail dissimulé" },
+  { id: "abuse", tone: "bad", title: "Abus de biens sociaux" },
+  { id: "creditfraud", tone: "bad", title: "Fraude au crédit d'impôt" },
+  { id: "andorra", tone: "bad", title: "Holding andorrane" },
 ];
 
-export function brickMeta(id: BrickId) {
-  const found = bricks.find((item) => item.id === id);
-  if (!found) throw new Error(id);
-  return found;
-}
+export type Statement = {
+  revenue: number;
+  opex: number;
+  salary: number;
+  employerSocial: number;
+  employeeSocial: number;
+  salaryTax: number;
+  netSalary: number;
+  depreciation: number;
+  interest: number;
+  deductible: number;
+  denied: number;
+  repayment: number;
+  debtLeft: number;
+  gap: number;
+  mergerCost: number;
+  mergerOps: number;
+  mergerNow: number;
+  mergerLater: number;
+  ebitda: number;
+  taxable: number;
+  corporateTax: number;
+  cii: number;
+  foreignTax: number;
+  treatyCredit: number;
+  holdingTax: number;
+  dividends: number;
+  holdingKept: number;
+  assetSpend: number;
+  netProfit: number;
+  companyCash: number;
+  apportCash: number;
+  apportTaxDue: number;
+  apportDeferred: number;
+  founderIncome: number;
+  founderWealth: number;
+  vat: number;
+  social: number;
+  personalTax: number;
+  government: number;
+};
 
-export function priceSim(state: SimState) {
+export type Finding = {
+  id: BrickId;
+  apparent: number;
+  undeclared: number;
+  unpaid: number;
+  diverted: number;
+  prejudice: number;
+  text: string;
+};
+
+const BASE_OPEX = BOOKS.revenue - SALARY - Math.round(SALARY * EMPLOYER) - BOOKS.profit;
+
+export function simulate(state: SimState): Statement {
   const on = (id: BrickId) => state.active.includes(id);
+  const salary = SALARY;
+  const employerSocial = Math.round(salary * EMPLOYER);
+  const employeeSocial = Math.round(salary * EMPLOYEE);
+  const salaryTax = Math.round((salary - employeeSocial) * SALARY_TAX);
+  const netSalary = salary - employeeSocial - salaryTax;
   const depreciation = on("depreciation") ? Math.round(state.assetCost / Math.max(state.assetYears, 1)) : 0;
+  const assetSpend = on("depreciation") ? Math.max(state.assetCost, 0) : 0;
   const interest = on("lbo") ? Math.round(state.lboPrincipal * state.lboRate) : 0;
-  const profitAfter = Math.max(0, BOOKS.profit - depreciation);
-  const deductible = Math.min(interest, Math.round(profitAfter * BOOKS.interestCap));
+  const ebitdaPreview = BOOKS.revenue - (BASE_OPEX - (on("merger") ? Math.max(state.mergerOps, 0) : 0)) - salary - employerSocial;
+  const deductible = Math.min(interest, Math.round(Math.max(ebitdaPreview - depreciation, 0) * BOOKS.interestCap));
   const denied = interest - deductible;
-  const cii = on("cii") ? Math.round(Math.min(Math.max(state.ciiSpend, 0), CII_CAP) * CII_RATE) : 0;
-  const treatyFrench = on("treaty") ? Math.round(Math.max(state.treatyIncome, 0) * BOOKS.rate) : 0;
-  const treatyCredit = on("treaty") ? Math.min(Math.max(state.foreignTax, 0), treatyFrench) : 0;
-  const foreignPaid = on("treaty") ? Math.max(state.foreignTax, 0) : 0;
-  const taxable = Math.max(0, BOOKS.profit - depreciation - deductible);
-  const tax = Math.max(0, corporateTax(taxable, BOOKS.rate) - cii - treatyCredit);
-  const mergerCost = on("merger") ? Math.max(state.mergerCost, 0) : 0;
   const mergerOps = on("merger") ? Math.max(state.mergerOps, 0) : 0;
-  const latentTax = on("merger") ? Math.round(Math.max(state.mergerLatent, 0) * BOOKS.rate) : 0;
-  const mergerNow = on("merger") && !state.mergerDefer ? latentTax : 0;
-  const mergerLater = on("merger") && state.mergerDefer ? latentTax : 0;
-  const dividends = on("parent") ? Math.max(state.dividends, 0) : 0;
-  const holdingTax = Math.round(dividends * QUOTE * BOOKS.rate);
-  const holdingTaxFull = Math.round(dividends * BOOKS.rate);
-  const gain = on("apport") ? Math.max(0, state.shareValue - state.shareCost) : 0;
-  const personalTax = Math.round(gain * PERSONAL);
-  const personalDeferred = state.apportEligible ? personalTax : 0;
-  const personalDue = state.apportEligible ? 0 : personalTax;
+  const mergerCost = on("merger") ? Math.max(state.mergerCost, 0) : 0;
+  const opex = BASE_OPEX - mergerOps;
+  const ebitda = BOOKS.revenue - opex - salary - employerSocial;
+  const taxable = Math.max(0, ebitda - depreciation - deductible - mergerCost);
+  const cii = on("cii") ? Math.round(Math.min(Math.max(state.ciiSpend, 0), CII_CAP) * CII_RATE) : 0;
+  const treatyFrench = on("treaty") ? Math.round(Math.max(state.treatyIncome, 0) * IS) : 0;
+  const foreignTax = on("treaty") ? Math.max(state.foreignTax, 0) : 0;
+  const treatyCredit = on("treaty") ? Math.min(foreignTax, treatyFrench) : 0;
+  const corporate = Math.max(0, corporateTax(taxable, IS) - cii - treatyCredit);
+  const latent = on("merger") ? Math.round(Math.max(state.mergerLatent, 0) * IS) : 0;
+  const mergerNow = on("merger") && !state.mergerDefer ? latent : 0;
+  const mergerLater = on("merger") && state.mergerDefer ? latent : 0;
+  const pbt = ebitda - depreciation - interest - mergerCost;
+  const netProfit = pbt - corporate - mergerNow - foreignTax;
   const repayment = on("lbo") && state.lboYears > 0 ? Math.round(state.lboPrincipal / state.lboYears) : 0;
   const debtLeft = on("lbo") ? Math.max(0, state.lboPrincipal - repayment) : 0;
-  const acquisitionGap = on("lbo") ? Math.max(0, state.lboPrice - state.lboPrincipal) : 0;
-  const interestShield = Math.round(deductible * BOOKS.rate);
-  const cash = BOOKS.profit - interest - tax - foreignPaid - mergerCost - mergerNow - acquisitionGap + mergerOps;
-  const red = state.active.filter((id) => {
-    if (id === "andorra") return state.andorraOffence;
-    return brickMeta(id).tone === "bad";
-  });
-  const prejudice = red.reduce((sum, id) => sum + (id === "andorra" ? ANDORRA_LOSS : brickMeta(id).loss ?? 0), 0);
-  const pocket = red.reduce((sum, id) => sum + (id === "andorra" ? ANDORRA_POCKET : brickMeta(id).pocket ?? 0), 0);
+  const gap = on("lbo") ? Math.max(0, state.lboPrice - state.lboPrincipal) : 0;
+  const cashBeforeDividend = netProfit + depreciation - assetSpend - repayment - gap;
+  const dividends = on("parent") ? Math.min(Math.max(state.dividends, 0), Math.max(cashBeforeDividend, 0)) : 0;
+  const holdingTax = Math.round(dividends * QUOTE * IS);
+  const holdingKept = dividends - holdingTax;
+  const companyCash = cashBeforeDividend - dividends;
+  const gain = on("apport") ? Math.max(0, state.shareValue - state.shareCost) : 0;
+  const apportTax = Math.round(gain * PFU);
+  const apportTaxDue = on("apport") && !state.apportEligible ? apportTax : 0;
+  const apportDeferred = on("apport") && state.apportEligible ? apportTax : 0;
+  const apportCash = on("apport") ? Math.max(state.shareValue, 0) - apportTaxDue : 0;
+  const founderIncome = netSalary + apportCash;
+  const founderWealth = netSalary + holdingKept - apportDeferred;
+  const vat = Math.round(BOOKS.revenue * VAT);
+  const social = employerSocial + employeeSocial;
+  const personalTax = salaryTax + apportTaxDue;
+  const government = corporate + mergerNow + holdingTax + foreignTax + personalTax + social + vat;
   return {
+    revenue: BOOKS.revenue,
+    opex,
+    salary,
+    employerSocial,
+    employeeSocial,
+    salaryTax,
+    netSalary,
     depreciation,
     interest,
     deductible,
     denied,
-    interestShield,
-    netInterestCost: interest - interestShield,
-    cii,
-    ciiCapped: on("cii") && state.ciiSpend > CII_CAP,
-    treatyCredit,
-    treatyFrench,
-    foreignPaid,
-    doubleTaxAvoided: treatyCredit,
-    tax,
-    holdingTax,
-    holdingTaxFull,
-    parentGap: holdingTaxFull - holdingTax,
-    mergerNow,
-    mergerLater,
-    mergerCost,
-    mergerOps,
-    personalTax,
-    personalDeferred,
-    personalDue,
     repayment,
     debtLeft,
-    acquisitionGap,
-    cash,
-    savings: cash - baselineCash,
-    etr: BOOKS.profit === 0 ? 0 : tax / BOOKS.profit,
-    prejudice,
-    pocket,
-    red,
+    gap,
+    mergerCost,
+    mergerOps,
+    mergerNow,
+    mergerLater,
+    ebitda,
+    taxable,
+    corporateTax: corporate,
+    cii,
+    foreignTax,
+    treatyCredit,
+    holdingTax,
+    dividends,
+    holdingKept,
+    assetSpend,
+    netProfit,
+    companyCash,
+    apportCash,
+    apportTaxDue,
+    apportDeferred,
+    founderIncome,
+    founderWealth,
+    vat,
+    social,
+    personalTax,
+    government,
   };
 }
 
-function piece(
-  id: string,
-  title: string,
-  country: string,
-  role: string,
-  regime: string,
-  effect: string,
-  tone: BoardNode["data"]["tone"],
-): BoardNode {
-  return { id, position: { x: 0, y: 0 }, data: { title, country, role, regime, effect, tone } };
+export const baseline = simulate(defaultSim);
+
+export function without(state: SimState, id: BrickId): SimState {
+  return { ...state, active: state.active.filter((item) => item !== id) };
 }
 
-function place(nodes: BoardNode[]): BoardNode[] {
-  return nodes.map((item, index) => ({
-    ...item,
-    position: { x: 16 + (index % 2) * 230, y: 12 + Math.floor(index / 2) * 140 },
-  }));
-}
-
-export function simBoard(state: SimState, price: ReturnType<typeof priceSim>) {
-  const on = (id: BrickId) => state.active.includes(id);
-  const nodes: BoardNode[] = [
-    piece("founders", "Fondateurs", "France", "Camille 62 % · Marc 38 %", "Impôt personnel à part", "Hors de l'impôt société", "neutral"),
-  ];
-  const edges: BoardEdge[] = [];
-  if (on("parent")) {
-    nodes.push(piece("hold", "Holding française", "Paris", "Détient la société", "Mère-fille", `Impôt ${price.holdingTax.toLocaleString("fr-FR")} €`, "good"));
-    edges.push({ id: "fh", source: "founders", target: "hold", label: "parts", sourceHandle: "out", targetHandle: "in" });
-    edges.push({ id: "hs", source: "hold", target: "sas", label: "dividendes", sourceHandle: "out", targetHandle: "in" });
-  } else {
-    edges.push({ id: "fs", source: "founders", target: "sas", label: "parts", sourceHandle: "out", targetHandle: "in" });
-  }
-  nodes.push(
-    piece(
-      "sas",
-      "Nordlys SAS",
-      "Paris",
-      "Société opérationnelle",
-      "Impôt sur les sociétés 25 %",
-      on("cii") ? "Crédit d'innovation déduit" : "Situation de départ",
-      on("cii") || on("depreciation") ? "good" : "neutral",
-    ),
-  );
-  nodes.push(piece("customers", "Clients", "France et voisins", "Abonnements", "Chiffre déclaré", "Encaissé à Paris", "neutral"));
-  edges.push({ id: "cs", source: "customers", target: "sas", label: "ventes", sourceHandle: "up", targetHandle: "bin" });
-  if (on("depreciation")) {
-    nodes.push(piece("asset", "Investissement", "Paris", "Bien amortissable", "Linéaire", `${price.depreciation.toLocaleString("fr-FR")} € / an`, "good"));
-    edges.push({ id: "as", source: "asset", target: "sas", label: "dotation", sourceHandle: "side-out", targetHandle: "side-in" });
-  }
-  if (on("merger")) {
-    nodes.push(
-      piece(
-        "fjord",
-        "Fjord SAS",
-        "Lyon",
-        "Société absorbée",
-        state.mergerDefer ? "Impôt reporté" : "Impôt immédiat",
-        state.mergerDefer ? "À payer plus tard" : "Dû maintenant",
-        "warn",
-      ),
-    );
-    edges.push({ id: "ms", source: "fjord", target: "sas", label: "fusion", sourceHandle: "side-out", targetHandle: "side-in" });
-  }
-  if (on("apport")) {
-    nodes.push(
-      piece(
-        "shares",
-        "Titres apportés",
-        "France",
-        "Plus-value personnelle",
-        state.apportEligible ? "Impôt en report" : "Impôt dû",
-        "Pas une exonération",
-        "warn",
-      ),
-    );
-    edges.push({ id: "ps", source: "founders", target: "shares", label: "apport", sourceHandle: "side-out", targetHandle: "side-in" });
-  }
-  if (on("lbo")) {
-    nodes.push(piece("bank", "Banque", "France", "Prêteur tiers", "Plafond 30 % du résultat", price.denied > 0 ? "Part non déductible" : "Dans le plafond", price.denied > 0 ? "warn" : "good"));
-    edges.push({ id: "bs", source: "bank", target: "sas", label: "emprunt", sourceHandle: "side-out", targetHandle: "side-in" });
-  }
-  if (on("treaty")) {
-    nodes.push(piece("foreign", state.treatyCountry, "Activité réelle", "Établissement avec du personnel", "Convention", "Crédit d'impôt simplifié", "warn"));
-    edges.push({ id: "ts", source: "foreign", target: "sas", label: "activité", sourceHandle: "side-out", targetHandle: "side-in" });
-  }
-  if (on("andorra")) {
-    const hot = state.andorraOffence;
-    nodes.push(
-      piece(
-        "andorra",
-        "Holding andorrane",
-        "Andorre",
-        hot ? "Sans personnel ni déclaration" : "Substance à examiner",
-        hot ? "Infraction dans le dossier fictif" : "Pas illégal en soi",
-        hot ? "Préjudice fictif" : "Convention et coopération",
-        hot ? "bad" : "warn",
-      ),
-    );
-    edges.push({ id: "an", source: "andorra", target: "sas", label: hot ? "signal" : "à lire", sourceHandle: "side-out", targetHandle: "side-in" });
-  }
-  if (on("vat")) {
-    nodes.push(piece("vat-a", "Société tampon", "Dossier fictif", "Aucune activité propre", "Anomalie de TVA", "Taxe collectée non reversée", "bad"));
-    nodes.push(piece("vat-b", "Société relais", "Dossier fictif", "Factures sans livraison", "Anomalie de TVA", "Chaîne incohérente", "bad"));
-    edges.push({ id: "va", source: "sas", target: "vat-a", label: "signal", sourceHandle: "side-out", targetHandle: "side-in" });
-    edges.push({ id: "vb", source: "vat-a", target: "vat-b", label: "circuit", sourceHandle: "side-out", targetHandle: "side-in" });
-  }
-  const flags: [BrickId, string, string][] = [
-    ["hidden", "Écart d'encaissements", "Recettes constatées > déclarées"],
-    ["residency", "Résidence contredite", "Déclarée ici, vécue ailleurs"],
-    ["workforce", "Effectif absent", "Travail sans déclaration sociale"],
-    ["abuse", "Dépenses personnelles", "Payées par la société"],
-    ["creditfraud", "Crédit sans dépenses", "Demande non justifiée"],
-  ];
-  for (const [id, title, effect] of flags) {
-    if (!on(id)) continue;
-    nodes.push(piece(id, title, "Dossier fictif", "Constat d'enquête", "Préjudice fictif", effect, "bad"));
-    edges.push({ id: `f-${id}`, source: "sas", target: id, label: "signal", sourceHandle: "side-out", targetHandle: "side-in" });
-  }
-  return { nodes: place(nodes), edges };
-}
-
-export function simLinks(price: ReturnType<typeof priceSim>): FlowLink[] {
-  const cash = Math.max(0, BOOKS.profit - price.interest - price.tax - price.foreignPaid - price.mergerCost - price.mergerNow);
+export function flowOf(row: Statement): FlowLink[] {
   return [
-    { source: "Chiffre d'affaires", target: "Charges", value: BOOKS.revenue - BOOKS.profit },
-    { source: "Chiffre d'affaires", target: "Impôt société", value: price.tax },
-    { source: "Chiffre d'affaires", target: "Impôt de fusion", value: price.mergerNow },
-    { source: "Chiffre d'affaires", target: "Intérêts", value: price.interest },
-    { source: "Chiffre d'affaires", target: "Impôt étranger", value: price.foreignPaid },
-    { source: "Chiffre d'affaires", target: "Coût de fusion", value: price.mergerCost },
-    { source: "Chiffre d'affaires", target: "Trésorerie", value: cash },
+    { source: "Chiffre d'affaires", target: "Charges", value: row.opex },
+    { source: "Chiffre d'affaires", target: "Camille", value: row.netSalary },
+    { source: "Chiffre d'affaires", target: "Cotisations", value: row.social },
+    { source: "Chiffre d'affaires", target: "Impôt salaire", value: row.salaryTax },
+    { source: "Chiffre d'affaires", target: "Impôt société", value: row.corporateTax + row.mergerNow + row.holdingTax },
+    { source: "Chiffre d'affaires", target: "Impôt étranger", value: row.foreignTax },
+    { source: "Chiffre d'affaires", target: "Intérêts", value: row.interest },
+    { source: "Chiffre d'affaires", target: "Remboursement", value: row.repayment + row.gap },
+    { source: "Chiffre d'affaires", target: "Investissement", value: row.assetSpend },
+    { source: "Chiffre d'affaires", target: "Coût de fusion", value: row.mergerCost },
+    { source: "Chiffre d'affaires", target: "Holding", value: row.holdingKept },
+    { source: "Chiffre d'affaires", target: "Trésorerie", value: Math.max(row.companyCash, 0) },
   ].filter((link) => link.value > 0);
 }
 
-export function investigator(state: SimState, price: ReturnType<typeof priceSim>) {
-  if (price.red.length === 0) {
-    return "Aucun signal. Une société à l'étranger, une convention ou une dette bancaire ne forment pas un dossier.";
+export function findings(state: SimState): Finding[] {
+  const on = (id: BrickId) => state.active.includes(id);
+  const rows: Finding[] = [];
+  if (on("vat")) {
+    rows.push({
+      id: "vat",
+      apparent: 350_000,
+      undeclared: 0,
+      unpaid: 350_000,
+      diverted: 0,
+      prejudice: 350_000,
+      text: "Le dossier montre 350 000 € de TVA collectée qui n'est pas reversée. Le même montant apparaît chez Camille. Rien n'est ajouté au bénéfice déclaré.",
+    });
   }
-  const lines: string[] = [];
-  if (price.red.includes("vat")) lines.push("La TVA collectée ne revient pas, sur des sociétés du dossier qui ne livrent rien.");
-  if (price.red.includes("hidden")) lines.push("Les encaissements dépassent le chiffre déclaré.");
-  if (price.red.includes("residency")) lines.push("La résidence fiscale déclarée ne colle pas à la présence réelle.");
-  if (price.red.includes("workforce")) lines.push("Des gens travaillent sans ligne correspondante dans les déclarations sociales.");
-  if (price.red.includes("abuse")) lines.push("Des dépenses personnelles sont dans les comptes de la société.");
-  if (price.red.includes("creditfraud")) lines.push("Un crédit d'impôt figure au dossier sans les dépenses qui le justifieraient.");
-  if (price.red.includes("andorra")) {
-    lines.push("La holding andorrane du dossier n'a ni personnel, ni locaux, ni déclaration. Détenir une société en Andorre n'est pas, à lui seul, une infraction.");
+  if (on("hidden")) {
+    rows.push({
+      id: "hidden",
+      apparent: 600_000,
+      undeclared: 600_000,
+      unpaid: 150_000,
+      diverted: 0,
+      prejudice: 150_000,
+      text: "600 000 € d'encaissements ne sont pas dans le chiffre déclaré. L'impôt manquant du dossier est 150 000 €.",
+    });
   }
-  lines.push("Ce cash est chez Camille dans le dossier. Le préjudice est la perte du Trésor. La suite est un redressement, des pénalités, et éventuellement des poursuites.");
-  return lines.join(" ");
+  if (on("residency")) {
+    rows.push({
+      id: "residency",
+      apparent: 220_000,
+      undeclared: 880_000,
+      unpaid: 220_000,
+      diverted: 0,
+      prejudice: 220_000,
+      text: "880 000 € de revenus sont rattachés à une résidence contredite par les faits. L'impôt non payé du dossier est 220 000 €.",
+    });
+  }
+  if (on("workforce")) {
+    rows.push({
+      id: "workforce",
+      apparent: 0,
+      undeclared: 420_000,
+      unpaid: 90_000,
+      diverted: 420_000,
+      prejudice: 90_000,
+      text: "420 000 € sortent des comptes sans déclaration sociale. Les cotisations manquantes du dossier sont 90 000 €.",
+    });
+  }
+  if (on("abuse")) {
+    rows.push({
+      id: "abuse",
+      apparent: 310_000,
+      undeclared: 0,
+      unpaid: 75_000,
+      diverted: 310_000,
+      prejudice: 75_000,
+      text: "310 000 € de dépenses personnelles sont payées par la société. Le préjudice fictif retenu est 75 000 €.",
+    });
+  }
+  if (on("creditfraud")) {
+    rows.push({
+      id: "creditfraud",
+      apparent: 180_000,
+      undeclared: 0,
+      unpaid: 180_000,
+      diverted: 0,
+      prejudice: 180_000,
+      text: "Un crédit de 180 000 € est dans le dossier sans les dépenses qui le justifieraient.",
+    });
+  }
+  if (on("andorra") && state.andorraOffence) {
+    rows.push({
+      id: "andorra",
+      apparent: 750_000,
+      undeclared: 750_000,
+      unpaid: 200_000,
+      diverted: 750_000,
+      prejudice: 200_000,
+      text: "La holding du dossier n'a ni personnel, ni locaux, ni déclaration. 750 000 € y sont rattachés. Détenir une société en Andorre n'est pas, à lui seul, une infraction.",
+    });
+  }
+  return rows;
 }
 
-export const CEO_SALARY = 180_000;
-
-export type Score = {
-  revenue: number;
-  ebitda: number;
-  tax: number;
-  etr: number;
-  net: number;
-  cash: number;
-  ceo: number;
-  prejudice: number;
-};
-
-export function scoreOf(state: SimState, price: ReturnType<typeof priceSim>): Score {
-  const ebitda = BOOKS.profit + price.mergerOps;
-  const beforeTax = ebitda - price.depreciation - price.interest - price.mergerCost;
-  const net = beforeTax - price.tax - price.foreignPaid - price.mergerNow;
-  const apportCash = state.active.includes("apport") ? Math.max(0, state.shareValue - price.personalDue) : 0;
-  return {
-    revenue: BOOKS.revenue,
-    ebitda,
-    tax: price.tax,
-    etr: ebitda === 0 ? 0 : price.tax / ebitda,
-    net,
-    cash: price.cash,
-    ceo: CEO_SALARY + apportCash + price.pocket,
-    prejudice: price.prejudice,
-  };
+export function findingTotals(rows: Finding[]) {
+  return rows.reduce(
+    (sum, row) => ({
+      apparent: sum.apparent + row.apparent,
+      undeclared: sum.undeclared + row.undeclared,
+      unpaid: sum.unpaid + row.unpaid,
+      diverted: sum.diverted + row.diverted,
+      prejudice: sum.prejudice + row.prejudice,
+    }),
+    { apparent: 0, undeclared: 0, unpaid: 0, diverted: 0, prejudice: 0 },
+  );
 }
-
-export const baselineScore: Score = {
-  revenue: BOOKS.revenue,
-  ebitda: BOOKS.profit,
-  tax: baselineTax,
-  etr: BOOKS.rate,
-  net: baselineCash,
-  cash: baselineCash,
-  ceo: CEO_SALARY,
-  prejudice: 0,
-};
-
-export { baselineCash, baselineTax };

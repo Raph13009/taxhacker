@@ -24,6 +24,12 @@ const COLOR: Record<string, string> = {
   "Impôt étranger": PALETTE.warning,
   "Coût de fusion": PALETTE.neutral,
   Trésorerie: PALETTE.success,
+  Camille: PALETTE.ink,
+  Cotisations: PALETTE.neutral,
+  "Impôt salaire": PALETTE.warning,
+  Holding: PALETTE.success,
+  Remboursement: PALETTE.neutral,
+  Investissement: PALETTE.neutral,
 };
 
 export function FlowSankey({ links, height = 320 }: { links: FlowLink[]; height?: number }) {
