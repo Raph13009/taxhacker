@@ -15,6 +15,14 @@ const COLOR: Record<string, string> = {
   "Suspected fees": "#e07a6a",
   "Suspected loss": "#e07a6a",
   "Office cost": "#8a97ab",
+  "Chiffre d'affaires": "#d7dee8",
+  Charges: "#8a97ab",
+  "Impôt société": "#e8b86d",
+  "Impôt de fusion": "#e8b86d",
+  Intérêts: "#e8b86d",
+  "Impôt étranger": "#e8b86d",
+  "Coût de fusion": "#8a97ab",
+  Trésorerie: "#3ddc97",
 };
 
 export function FlowSankey({ links }: { links: FlowLink[] }) {

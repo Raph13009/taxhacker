@@ -1,32 +1,34 @@
 export function FootprintMap({
-  berlin,
-  flagged,
+  treaty,
+  andorra,
+  andorraHot,
 }: {
-  berlin: boolean;
-  flagged: boolean;
+  treaty: string | null;
+  andorra: boolean;
+  andorraHot: boolean;
 }) {
   return (
-    <svg className="th-foot" viewBox="0 0 640 180" role="img" aria-label="Geographic footprint">
-      <rect x="16" y="24" width="250" height="130" rx="12" />
-      <rect x="290" y="24" width="160" height="130" rx="12" />
-      <rect x="474" y="24" width="150" height="130" rx="12" data-hot={flagged} />
+    <svg className="th-foot" viewBox="0 0 640 180" role="img" aria-label="Empreinte géographique">
+      <rect x="16" y="24" width="190" height="130" rx="12" />
+      <rect x="222" y="24" width="190" height="130" rx="12" />
+      <rect x="428" y="24" width="196" height="130" rx="12" data-hot={andorraHot} />
       <text x="36" y="48">France</text>
-      <text x="310" y="48">Germany</text>
-      <text x="494" y="48">Flagged</text>
+      <text x="242" y="48">Activité réelle</text>
+      <text x="448" y="48">Andorre</text>
       <g className="pin">
-        <circle cx="120" cy="100" r="6" />
-        <text x="134" y="104">Paris · headquarters</text>
+        <circle cx="90" cy="100" r="6" />
+        <text x="104" y="104">Paris</text>
       </g>
-      {berlin && (
+      {treaty && (
         <g className="pin is-real">
-          <circle cx="360" cy="100" r="6" />
-          <text x="374" y="104">Berlin · staff</text>
+          <circle cx="300" cy="100" r="6" />
+          <text x="314" y="104">{treaty}</text>
         </g>
       )}
-      {flagged && (
-        <g className="pin is-bad">
-          <circle cx="540" cy="100" r="6" />
-          <text x="494" y="128">No staff on file</text>
+      {andorra && (
+        <g className={andorraHot ? "pin is-bad" : "pin is-real"}>
+          <circle cx="500" cy="100" r="6" />
+          <text x="514" y="104">{andorraHot ? "Signal" : "À examiner"}</text>
         </g>
       )}
     </svg>
