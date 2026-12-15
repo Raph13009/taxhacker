@@ -2,40 +2,38 @@
 
 import { useMemo, useState } from "react";
 import { FlowSankey } from "@/taxhacker/components/flow-sankey";
-import { FootprintMap } from "@/taxhacker/components/footprint-map";
-import { StructureFlow } from "@/taxhacker/components/structure-flow";
 import {
-  ANDORRA_LOSS,
-  ANDORRA_POCKET,
-  baselineScore,
+  baseline,
   bricks,
   defaultSim,
-  investigator,
-  priceSim,
-  scoreOf,
-  simBoard,
-  simLinks,
+  findingTotals,
+  findings,
+  flowOf,
+  simulate,
+  without,
   type BrickId,
   type BrickTone,
   type SimState,
+  type Statement,
 } from "@/taxhacker/data/bricks";
-import { eur, rate } from "@/taxhacker/lib/format";
+import { eur } from "@/taxhacker/lib/format";
 
-const lanes: { tone: BrickTone; title: string; line: string }[] = [
-  { tone: "good", title: "Optimisation", line: "Légal. L'impôt peut baisser." },
-  { tone: "warn", title: "Frontière", line: "Légal, avec un coût ou un impôt plus tard." },
-  { tone: "bad", title: "Investigation", line: "Le cash de Camille gonfle. Le Trésor perd." },
+const lanes: { tone: BrickTone; title: string }[] = [
+  { tone: "good", title: "Légal" },
+  { tone: "warn", title: "Frontière" },
+  { tone: "bad", title: "Enquête" },
 ];
 
 export function LabView() {
   const [sim, setSim] = useState<SimState>(defaultSim);
-  const [lane, setLane] = useState<BrickTone>("good");
-  const price = useMemo(() => priceSim(sim), [sim]);
-  const now = useMemo(() => scoreOf(sim, price), [sim, price]);
-  const board = useMemo(() => simBoard(sim, price), [sim, price]);
+  const [selected, setSelected] = useState<BrickId>("cii");
+  const now = useMemo(() => simulate(sim), [sim]);
+  const file = useMemo(() => findings(sim), [sim]);
+  const crime = useMemo(() => findingTotals(file), [file]);
   const on = (id: BrickId) => sim.active.includes(id);
 
   function toggle(id: BrickId) {
+    setSelected(id);
     setSim((current) => ({
       ...current,
       active: current.active.includes(id) ? current.active.filter((item) => item !== id) : [...current.active, id],
@@ -46,231 +44,342 @@ export function LabView() {
     setSim((current) => ({ ...current, ...partial }));
   }
 
-  const rows = [
-    { label: "Chiffre d'affaires", before: eur(baselineScore.revenue), after: eur(now.revenue), delta: now.revenue - baselineScore.revenue, kind: "money" as const, better: "up" as const },
-    { label: "EBITDA", before: eur(baselineScore.ebitda), after: eur(now.ebitda), delta: now.ebitda - baselineScore.ebitda, kind: "money" as const, better: "up" as const },
-    { label: "Impôt sur les sociétés", before: eur(baselineScore.tax), after: eur(now.tax), delta: now.tax - baselineScore.tax, kind: "money" as const, better: "down" as const },
-    { label: "Taux effectif", before: rate(baselineScore.etr), after: rate(now.etr), delta: now.etr - baselineScore.etr, kind: "rate" as const, better: "down" as const },
-    { label: "Résultat net", before: eur(baselineScore.net), after: eur(now.net), delta: now.net - baselineScore.net, kind: "money" as const, better: "up" as const },
-    { label: "Trésorerie", before: eur(baselineScore.cash), after: eur(now.cash), delta: now.cash - baselineScore.cash, kind: "money" as const, better: "up" as const },
-  ];
-  const ceoDelta = now.ceo - baselineScore.ceo;
-  const ebitdaDelta = now.ebitda - baselineScore.ebitda;
-  const lawfulCeo = ceoDelta - price.pocket;
-  const ceoMove = price.pocket > 0 ? "risk" : lawfulCeo > 0 ? "up" : lawfulCeo < 0 ? "down" : "flat";
+  const alone = useMemo(() => {
+    const off = simulate(without(sim, selected));
+    const withIt = simulate({ ...sim, active: sim.active.includes(selected) ? sim.active : [...sim.active, selected] });
+    return { off, withIt };
+  }, [sim, selected]);
 
   return (
     <div className="th-term th-lab">
-      <aside className="th-camille">
-        <article>
-          <div>
-            <p>EBITDA</p>
-            <strong>{eur(now.ebitda)}</strong>
-          </div>
-          <div>
-            <p>Départ</p>
-            <b>{eur(baselineScore.ebitda)}</b>
-          </div>
-          <div>
-            <p>Écart</p>
-            <b data-move={ebitdaDelta > 0 ? "up" : ebitdaDelta < 0 ? "down" : "flat"}>
-              {ebitdaDelta === 0 ? "—" : `${ebitdaDelta > 0 ? "+" : ""}${eur(ebitdaDelta)}`}
-            </b>
-          </div>
-        </article>
-        <article>
-          <div>
-            <p>Camille · cash de l'année</p>
-            <strong>{eur(now.ceo)}</strong>
-          </div>
-          <div>
-            <p>Départ</p>
-            <b>{eur(baselineScore.ceo)}</b>
-          </div>
-          <div>
-            <p>Écart</p>
-            <b data-move={ceoMove}>
-              {ceoDelta === 0 ? "—" : `${ceoDelta > 0 ? "+" : ""}${eur(ceoDelta)}`}
-            </b>
-          </div>
-        </article>
-      </aside>
+      <div className="th-faces">
+        <Face
+          kicker="Société"
+          a="Résultat net"
+          a0={baseline.netProfit}
+          a1={now.netProfit}
+          b="Trésorerie"
+          b0={baseline.companyCash}
+          b1={now.companyCash}
+        />
+        <Face
+          kicker="Camille"
+          a="Revenu après impôt"
+          a0={baseline.founderIncome}
+          a1={now.founderIncome}
+          b="Patrimoine"
+          b0={baseline.founderWealth}
+          b1={now.founderWealth}
+        />
+        <Face
+          kicker="État"
+          a="Impôts, TVA et cotisations"
+          a0={baseline.government}
+          a1={now.government}
+          b="Dont impôt société"
+          b0={baseline.corporateTax}
+          b1={now.corporateTax + now.holdingTax + now.mergerNow}
+        />
+      </div>
 
-      <div className="th-lab-fit">
-        <div className="th-lab-side">
+      <div className="th-board">
+        <div className="th-library">
+          {lanes.map((lane) => (
+            <section key={lane.tone}>
+              <h2 data-tone={lane.tone}>{lane.title}</h2>
+              {bricks.filter((item) => item.tone === lane.tone).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-tone={item.tone}
+                  data-on={on(item.id)}
+                  data-pick={selected === item.id}
+                  onClick={() => setSelected(item.id)}
+                >
+                  <span>{item.title}</span>
+                  <i
+                    role="switch"
+                    aria-checked={on(item.id)}
+                    aria-label={item.title}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      toggle(item.id);
+                    }}
+                  />
+                </button>
+              ))}
+            </section>
+          ))}
+        </div>
+
+        <div className="th-stage-main">
+          <FlowSankey links={flowOf(now)} height={300} />
+          {file.length > 0 && (
+            <div className="th-case">
+              <p>Dossier · hors du résultat déclaré</p>
+              <ul>
+                <li><span>Enrichissement apparent</span><strong>{eur(crime.apparent)}</strong></li>
+                <li><span>Revenus non déclarés</span><strong>{eur(crime.undeclared)}</strong></li>
+                <li><span>Impôts et cotisations non payés</span><strong>{eur(crime.unpaid)}</strong></li>
+                <li><span>Fonds détournés</span><strong>{eur(crime.diverted)}</strong></li>
+                <li><span>Préjudice retenu</span><strong>{eur(crime.prejudice)}</strong></li>
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <ModuleCard id={selected} sim={sim} now={now} off={alone.off} on={alone.withIt} patch={patch} />
+      </div>
+
       <table className="th-score">
         <thead>
           <tr>
-            <th>Indicateur</th>
+            <th>Avant / après</th>
             <th>Départ</th>
-            <th>Avec les briques</th>
+            <th>Maintenant</th>
             <th>Écart</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => {
-            const flat = row.delta === 0;
-            const good = !flat && (row.better === "up" ? row.delta > 0 : row.delta < 0);
-            const text = row.kind === "rate"
-              ? `${row.delta > 0 ? "+" : row.delta < 0 ? "−" : ""}${Math.abs(row.delta * 100).toFixed(1)} pt`
-              : `${row.delta > 0 ? "+" : ""}${eur(row.delta)}`;
-            return (
-              <tr key={row.label}>
-                <th>{row.label}</th>
-                <td>{row.before}</td>
-                <td>{row.after}</td>
-                <td data-move={flat ? "flat" : good ? "up" : "down"}>{flat ? "—" : text}</td>
-              </tr>
-            );
-          })}
-          <tr className="is-risk">
-            <th>Préjudice fictif</th>
-            <td>{eur(0)}</td>
-            <td>{eur(now.prejudice)}</td>
-            <td data-move={now.prejudice > 0 ? "risk" : "flat"}>{now.prejudice > 0 ? eur(now.prejudice) : "—"}</td>
-          </tr>
+          <Row label="Chiffre d'affaires" before={baseline.revenue} after={now.revenue} />
+          <Row label="Charges d'exploitation" before={baseline.opex} after={now.opex} better="down" />
+          <Row label="Salaires" before={baseline.salary} after={now.salary} />
+          <Row label="Cotisations" before={baseline.social} after={now.social} />
+          <Row label="Coût du financement" before={baseline.interest} after={now.interest} better="down" />
+          <Row label="Résultat imposable" before={baseline.taxable} after={now.taxable} />
+          <Row label="Impôt société" before={baseline.corporateTax} after={now.corporateTax} better="down" />
+          <Row label="Impôt personnel" before={baseline.personalTax} after={now.personalTax} better="down" />
+          <Row label="TVA reversée" before={baseline.vat} after={now.vat} />
+          <Row label="Cash société" before={baseline.companyCash} after={now.companyCash} />
+          <Row label="Revenu de Camille" before={baseline.founderIncome} after={now.founderIncome} />
+          <Row label="Patrimoine de Camille" before={baseline.founderWealth} after={now.founderWealth} />
         </tbody>
       </table>
-      <div className="th-lanes" role="tablist">
-        {lanes.map((item) => {
-          const count = bricks.filter((brick) => brick.tone === item.tone && on(brick.id)).length;
-          return (
-            <button key={item.tone} type="button" data-tone={item.tone} data-on={lane === item.tone} onClick={() => setLane(item.tone)}>
-              <strong>{item.title}</strong>
-              <em>{count}</em>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="th-bricks">
-        {bricks.filter((item) => item.tone === lane).map((item) => (
-          <article key={item.id} data-tone={item.tone} data-on={on(item.id)}>
-            <header>
-              <div>
-                <strong>{item.title}</strong>
-                <span>{item.note}</span>
-              </div>
-              <button type="button" className="th-switch" aria-label={item.title} aria-pressed={on(item.id)} onClick={() => toggle(item.id)}>
-                <i />
-              </button>
-            </header>
-            {on(item.id) && <BrickControls id={item.id} sim={sim} price={price} patch={patch} />}
-          </article>
-        ))}
-      </div>
-
-        </div>
-        <div className="th-lab-graph">
-          <StructureFlow
-            key={board.nodes.map((node) => node.id).join("-")}
-            nodes={board.nodes}
-            edges={board.edges}
-            height={460}
-            edgeStroke={price.red.length > 0 ? "#e07a6a" : "#3ddc97"}
-          />
-          <FlowSankey links={simLinks(price)} height={150} />
-          {price.red.length > 0 && <p className="th-investigator">{investigator(sim, price)}</p>}
-          {(on("treaty") || on("andorra")) && (
-            <FootprintMap treaty={on("treaty") ? sim.treatyCountry : null} andorra={on("andorra")} andorraHot={on("andorra") && sim.andorraOffence} />
-          )}
-        </div>
-      </div>
     </div>
   );
 }
 
-function BrickControls({
+function Face({
+  kicker,
+  a,
+  a0,
+  a1,
+  b,
+  b0,
+  b1,
+  invert = false,
+}: {
+  kicker: string;
+  a: string;
+  a0: number;
+  a1: number;
+  b: string;
+  b0: number;
+  b1: number;
+  invert?: boolean;
+}) {
+  return (
+    <article className="th-face">
+      <p>{kicker}</p>
+      <div>
+        <span>{a}</span>
+        <strong>{eur(a1)}</strong>
+        <em data-move={move(a1 - a0, invert)}>{gap(a1 - a0)}</em>
+      </div>
+      <div>
+        <span>{b}</span>
+        <strong>{eur(b1)}</strong>
+        <em data-move={move(b1 - b0, invert)}>{gap(b1 - b0)}</em>
+      </div>
+    </article>
+  );
+}
+
+function Row({ label, before, after, better = "up" }: { label: string; before: number; after: number; better?: "up" | "down" }) {
+  const delta = after - before;
+  const good = delta !== 0 && (better === "up" ? delta > 0 : delta < 0);
+  return (
+    <tr>
+      <th>{label}</th>
+      <td>{eur(before)}</td>
+      <td>{eur(after)}</td>
+      <td data-move={delta === 0 ? "flat" : good ? "up" : "down"}>{gap(delta)}</td>
+    </tr>
+  );
+}
+
+function gap(delta: number) {
+  if (delta === 0) return "—";
+  return `${delta > 0 ? "+" : ""}${eur(delta)}`;
+}
+
+function move(delta: number, invert = false) {
+  if (delta === 0) return "flat";
+  const up = invert ? delta < 0 : delta > 0;
+  return up ? "up" : "down";
+}
+
+function ModuleCard({
   id,
   sim,
-  price,
+  now,
+  off,
+  on,
   patch,
 }: {
   id: BrickId;
   sim: SimState;
-  price: ReturnType<typeof priceSim>;
+  now: Statement;
+  off: Statement;
+  on: Statement;
   patch: (partial: Partial<SimState>) => void;
 }) {
+  const active = sim.active.includes(id);
+  const cash = on.companyCash - off.companyCash;
+  const wealth = on.founderWealth - off.founderWealth;
+  const gov = on.government - off.government;
+  const copy = story(id, sim, on);
+  return (
+    <aside className="th-module" data-tone={bricks.find((item) => item.id === id)?.tone}>
+      <p>{active ? "Activée" : "Éteinte"}</p>
+      <h2>{bricks.find((item) => item.id === id)?.title}</h2>
+      <p>{copy.what}</p>
+      <p>{copy.who}</p>
+      <p>{copy.tax}</p>
+      <p className="th-impact">
+        Cash société {gap(cash)} · Patrimoine {gap(wealth)} · État {gap(gov)}
+      </p>
+      <p>{copy.law}</p>
+      {id === "parent" && active && (
+        <label>
+          Dividendes versés {eur(sim.dividends)}
+          <input type="range" min={0} max={800000} step={50000} value={sim.dividends} onChange={(event) => patch({ dividends: Number(event.target.value) })} />
+        </label>
+      )}
+      {id === "cii" && active && (
+        <label>
+          Dépenses {eur(sim.ciiSpend)} · crédit {eur(now.cii)}
+          <input type="range" min={0} max={600000} step={20000} value={sim.ciiSpend} onChange={(event) => patch({ ciiSpend: Number(event.target.value) })} />
+        </label>
+      )}
+      {id === "depreciation" && active && (
+        <label>
+          Achat {eur(sim.assetCost)} · {sim.assetYears} ans · dotation {eur(now.depreciation)}
+          <input type="range" min={50000} max={500000} step={10000} value={sim.assetCost} onChange={(event) => patch({ assetCost: Number(event.target.value) })} />
+        </label>
+      )}
+      {id === "merger" && active && (
+        <label>
+          Impôt immédiat {eur(now.mergerNow)} · reporté {eur(now.mergerLater)}
+          <button type="button" className="th-btn" onClick={() => patch({ mergerDefer: !sim.mergerDefer })}>
+            {sim.mergerDefer ? "Report" : "Immédiat"}
+          </button>
+        </label>
+      )}
+      {id === "apport" && active && (
+        <label>
+          Cash de cession {eur(now.apportCash)} · impôt {eur(now.apportTaxDue + now.apportDeferred)}
+          <button type="button" className="th-btn" onClick={() => patch({ apportEligible: !sim.apportEligible })}>
+            {sim.apportEligible ? "En report" : "Dû maintenant"}
+          </button>
+        </label>
+      )}
+      {id === "lbo" && active && (
+        <label>
+          Intérêts {eur(now.interest)} · dont {eur(now.denied)} non déductibles · dette restante {eur(now.debtLeft)}
+          <input type="range" min={0} max={4000000} step={100000} value={sim.lboPrincipal} onChange={(event) => patch({ lboPrincipal: Number(event.target.value) })} />
+        </label>
+      )}
+      {id === "treaty" && active && (
+        <label>
+          {sim.treatyCountry} · crédit {eur(now.treatyCredit)} · impôt étranger {eur(now.foreignTax)}
+          <select value={sim.treatyCountry} onChange={(event) => patch({ treatyCountry: event.target.value })}>
+            {["Allemagne", "Pays-Bas", "Espagne", "États-Unis"].map((country) => (
+              <option key={country}>{country}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {id === "andorra" && (
+        <label>
+          <button type="button" className="th-btn" onClick={() => patch({ andorraOffence: !sim.andorraOffence })}>
+            {sim.andorraOffence ? "Infraction dans le dossier" : "Pas d'infraction constatée"}
+          </button>
+        </label>
+      )}
+    </aside>
+  );
+}
+
+function story(id: BrickId, sim: SimState, now: Statement) {
   if (id === "parent") {
-    return (
-      <label>
-        Dividendes reçus {eur(sim.dividends)}
-        <input type="range" min={0} max={1000000} step={50000} value={sim.dividends} onChange={(event) => patch({ dividends: Number(event.target.value) })} />
-        <span>{eur(price.holdingTax)} d'impôt holding, au lieu de {eur(price.holdingTaxFull)} sans le régime.</span>
-      </label>
-    );
+    return {
+      what: `La société verse ${eur(now.dividends)}. Ce cash sort de Nordlys.`,
+      who: `La holding garde ${eur(now.holdingKept)}. Camille ne le reçoit pas : c'est du patrimoine, pas du revenu.`,
+      tax: `L'État prend ${eur(now.holdingTax)} (5 % du dividende à 25 %), au lieu de 30 % si Camille le touchait.`,
+      law: "Il faut une société mère qui détient assez de la fille, assez longtemps. Le régime n'efface pas l'impôt déjà payé par Nordlys.",
+    };
   }
   if (id === "cii") {
-    return (
-      <label>
-        Dépenses {eur(sim.ciiSpend)} · crédit {eur(price.cii)}
-        <input type="range" min={0} max={600000} step={20000} value={sim.ciiSpend} onChange={(event) => patch({ ciiSpend: Number(event.target.value) })} />
-      </label>
-    );
+    return {
+      what: `Le crédit de ${eur(now.cii)} baisse l'impôt société. Le chiffre d'affaires ne change pas.`,
+      who: "L'État encaisse moins. La société garde le même montant en trésorerie.",
+      tax: "C'est une économie d'impôt, pas du chiffre en plus.",
+      law: "PME, 20 % des dépenses de prototypes ou d'installations pilotes, plafond 400 000 €. Les mêmes euros ne peuvent pas aussi faire un crédit recherche.",
+    };
   }
   if (id === "depreciation") {
-    return (
-      <label>
-        {eur(sim.assetCost)} sur {sim.assetYears} ans · dotation {eur(price.depreciation)}
-        <input type="range" min={50000} max={500000} step={10000} value={sim.assetCost} onChange={(event) => patch({ assetCost: Number(event.target.value) })} />
-        <input type="range" min={2} max={10} step={1} value={sim.assetYears} onChange={(event) => patch({ assetYears: Number(event.target.value) })} />
-      </label>
-    );
+    return {
+      what: `L'achat de ${eur(now.assetSpend)} sort de la caisse. La dotation de ${eur(now.depreciation)} baisse le résultat, pas le cash une seconde fois.`,
+      who: "Le vendeur de l'actif reçoit le prix. L'État perd l'impôt sur la dotation, soit un quart.",
+      tax: "Le patrimoine de la société échange du cash contre un actif. Le seul gain est l'impôt en moins.",
+      law: "Le bien doit être amortissable, utilisé pour l'activité, et la durée doit coller à son usage.",
+    };
   }
   if (id === "merger") {
-    return (
-      <label>
-        Plus-value {eur(sim.mergerLatent)} · dû maintenant {eur(price.mergerNow)} · reporté {eur(price.mergerLater)}
-        <input type="range" min={0} max={1000000} step={50000} value={sim.mergerLatent} onChange={(event) => patch({ mergerLatent: Number(event.target.value) })} />
-        <button type="button" className="th-btn" onClick={() => patch({ mergerDefer: !sim.mergerDefer })}>
-          {sim.mergerDefer ? "Report appliqué" : "Imposition immédiate"}
-        </button>
-      </label>
-    );
+    return {
+      what: `Les charges baissent de ${eur(now.mergerOps)}, hypothèse de gestion. La fusion coûte ${eur(now.mergerCost)}.`,
+      who: "La société garde l'économie nette. L'impôt sur la plus-value latente est de " + eur(now.mergerNow + now.mergerLater) + (sim.mergerDefer ? ", reporté." : ", dû maintenant."),
+      tax: "Reporter n'annule pas l'impôt. Seule la baisse de charges crée de la valeur.",
+      law: "Le report suppose une fusion qui remplit les conditions légales. Ce modèle ne les vérifie pas.",
+    };
   }
   if (id === "apport") {
-    return (
-      <label>
-        Titres {eur(sim.shareValue)} · impôt personnel {eur(price.personalTax)} {sim.apportEligible ? "en report" : "dû maintenant"}
-        <input type="range" min={200000} max={2000000} step={50000} value={sim.shareValue} onChange={(event) => patch({ shareValue: Number(event.target.value) })} />
-        <button type="button" className="th-btn" onClick={() => patch({ apportEligible: !sim.apportEligible })}>
-          {sim.apportEligible ? "Éligible au report" : "Non éligible"}
-        </button>
-      </label>
-    );
+    return {
+      what: `Camille reçoit ${eur(now.apportCash)} en cash. Les titres quittent son patrimoine : ce n'est pas un revenu d'activité.`,
+      who: "L'acheteur paie le prix. L'État prend l'impôt sur la plus-value, maintenant ou plus tard.",
+      tax: sim.apportEligible ? `Impôt de ${eur(now.apportDeferred)} en report. Il reste dû.` : `Impôt de ${eur(now.apportTaxDue)} payé tout de suite.`,
+      law: "Le report exige un réinvestissement. Il ne transforme pas la vente en exonération.",
+    };
   }
   if (id === "lbo") {
-    return (
-      <label>
-        Emprunt {eur(sim.lboPrincipal)} · intérêts {eur(price.interest)} · coût net {eur(price.netInterestCost)}
-        <input type="range" min={0} max={4000000} step={100000} value={sim.lboPrincipal} onChange={(event) => patch({ lboPrincipal: Number(event.target.value) })} />
-        <input type="range" min={0.02} max={0.1} step={0.005} value={sim.lboRate} onChange={(event) => patch({ lboRate: Number(event.target.value) })} />
-      </label>
-    );
+    return {
+      what: `La banque reçoit ${eur(now.interest)} d'intérêts et ${eur(now.repayment)} de capital. Le capital ne réduit pas le résultat.`,
+      who: "L'État rend un quart des intérêts déductibles, soit moins que le coût. Le reste, " + eur(now.denied) + ", n'est pas déductible.",
+      tax: "Emprunter n'enrichit pas. L'économie d'impôt est plus petite que l'intérêt versé.",
+      law: "Les intérêts ne sont déductibles que jusqu'à 30 % du résultat, dans ce modèle simplifié.",
+    };
   }
   if (id === "treaty") {
-    return (
-      <label>
-        Double imposition évitée {eur(price.doubleTaxAvoided)}
-        <select value={sim.treatyCountry} onChange={(event) => patch({ treatyCountry: event.target.value })}>
-          {["Allemagne", "Pays-Bas", "Espagne", "États-Unis"].map((country) => (
-            <option key={country}>{country}</option>
-          ))}
-        </select>
-        <input type="range" min={0} max={200000} step={5000} value={sim.foreignTax} onChange={(event) => patch({ foreignTax: Number(event.target.value) })} />
-      </label>
-    );
+    return {
+      what: `${sim.treatyCountry} encaisse ${eur(now.foreignTax)}. La France baisse son impôt de ${eur(now.treatyCredit)}.`,
+      who: "Les deux États se partagent le même revenu. La société ne gagne rien si l'impôt étranger reste sous l'impôt français sur cette part.",
+      tax: "Éviter la double imposition n'est pas une création de richesse.",
+      law: "Il faut une activité réelle dans le pays et une convention applicable à ce revenu.",
+    };
   }
   if (id === "andorra") {
-    return (
-      <label>
-        <button type="button" className="th-btn" onClick={() => patch({ andorraOffence: !sim.andorraOffence })}>
-          {sim.andorraOffence ? "Sans substance : signal rouge" : "Substance à examiner"}
-        </button>
-        <span>{sim.andorraOffence ? `Camille +${eur(ANDORRA_POCKET)}. Préjudice fictif ${eur(ANDORRA_LOSS)}. Détenir la société n'est pas, à lui seul, une infraction.` : "Pas un drapeau rouge. Convention fiscale et échanges d'informations."}</span>
-      </label>
-    );
+    return {
+      what: "Cette brique ne change ni le résultat, ni le cash, ni l'impôt déclaré.",
+      who: sim.andorraOffence ? "Le dossier fictif rattache des fonds à une holding sans substance." : "Aucun constat d'infraction.",
+      tax: "Le préjudice n'entre pas dans les trois comptes du haut.",
+      law: "Une holding en Andorre n'est pas illégale. La France et Andorre ont une convention et échangent des informations.",
+    };
   }
-  const meta = bricks.find((item) => item.id === id);
-  return <p>{meta?.pocket ? `Camille +${eur(meta.pocket)}. Préjudice fictif ${eur(meta.loss ?? 0)}. Constat du dossier, pas une méthode.` : null}</p>;
+  return {
+    what: "Ce module n'entre pas dans le calcul déclaré.",
+    who: "Les montants du dossier sont des constats, pas des curseurs de gain.",
+    tax: "Le résultat, le cash et l'impôt du haut restent ceux du modèle légal.",
+    law: "La suite du dossier est un redressement, des pénalités, et éventuellement des poursuites.",
+  };
 }

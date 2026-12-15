@@ -23,6 +23,12 @@ const COLOR: Record<string, string> = {
   "Impôt étranger": "#e8b86d",
   "Coût de fusion": "#8a97ab",
   Trésorerie: "#3ddc97",
+  Camille: "#d7dee8",
+  Cotisations: "#8a97ab",
+  "Impôt salaire": "#e8b86d",
+  Holding: "#3ddc97",
+  Remboursement: "#8a97ab",
+  Investissement: "#8a97ab",
 };
 
 export function FlowSankey({ links, height = 320 }: { links: FlowLink[]; height?: number }) {
