@@ -243,7 +243,7 @@ export function without(state: SimState, id: BrickId): SimState {
   return { ...state, active: state.active.filter((item) => item !== id) };
 }
 
-export function flowOf(row: Statement): FlowLink[] {
+export function flowOf(row: Statement, pocket = 0): FlowLink[] {
   return [
     { source: "Chiffre d'affaires", target: "Charges", value: row.opex },
     { source: "Chiffre d'affaires", target: "Camille", value: row.netSalary },
@@ -257,8 +257,12 @@ export function flowOf(row: Statement): FlowLink[] {
     { source: "Chiffre d'affaires", target: "Coût de fusion", value: row.mergerCost },
     { source: "Chiffre d'affaires", target: "Holding", value: row.holdingKept },
     { source: "Chiffre d'affaires", target: "Trésorerie", value: Math.max(row.companyCash, 0) },
+    { source: "Hors déclaration", target: "Camille", value: pocket },
   ].filter((link) => link.value > 0);
 }
+
+/** Fictional file: a year of personal living paid by the Andorra company. */
+export const ANDORRA_LIFE = 1_800_000;
 
 export function findings(state: SimState): Finding[] {
   const on = (id: BrickId) => state.active.includes(id);
@@ -329,15 +333,15 @@ export function findings(state: SimState): Finding[] {
       text: "Un crédit de 180 000 € est dans le dossier sans les dépenses qui le justifieraient.",
     });
   }
-  if (on("andorra") && state.andorraOffence) {
+  if (on("andorra")) {
     rows.push({
       id: "andorra",
-      apparent: 750_000,
-      undeclared: 750_000,
-      unpaid: 200_000,
-      diverted: 750_000,
-      prejudice: 200_000,
-      text: "La holding du dossier n'a ni personnel, ni locaux, ni déclaration. 750 000 € y sont rattachés. Détenir une société en Andorre n'est pas, à lui seul, une infraction.",
+      apparent: ANDORRA_LIFE,
+      undeclared: ANDORRA_LIFE,
+      unpaid: 450_000,
+      diverted: ANDORRA_LIFE,
+      prejudice: 450_000,
+      text: "Camille fait passer sa vie sur la holding. 1 800 000 € de dépenses personnelles sont payées par la société. Détenir une société en Andorre n'est pas, à lui seul, une infraction.",
     });
   }
   return rows;
@@ -354,4 +358,9 @@ export function findingTotals(rows: Finding[]) {
     }),
     { apparent: 0, undeclared: 0, unpaid: 0, diverted: 0, prejudice: 0 },
   );
+}
+
+/** What the fictional file places with the person. Apparent and diverted are the same euros when both are set. */
+export function fraudsterPocket(rows: Finding[]) {
+  return rows.reduce((sum, row) => sum + (row.apparent > 0 ? row.apparent : row.diverted), 0);
 }

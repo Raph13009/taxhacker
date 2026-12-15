@@ -25,6 +25,7 @@ const COLOR: Record<string, string> = {
   "Coût de fusion": PALETTE.neutral,
   Trésorerie: PALETTE.success,
   Camille: PALETTE.ink,
+  "Hors déclaration": PALETTE.danger,
   Cotisations: PALETTE.neutral,
   "Impôt salaire": PALETTE.warning,
   Holding: PALETTE.success,
@@ -54,5 +55,5 @@ export function FlowSankey({ links, height = 320 }: { links: FlowLink[]; height?
       },
     ],
   };
-  return <ReactECharts option={option} style={{ height, width: "100%" }} />;
+  return <ReactECharts option={option} notMerge style={{ height, width: "100%" }} />;
 }

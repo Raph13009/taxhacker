@@ -910,4 +910,32 @@
   background: var(--foreground);
 }
 
+/* Lab accounts added after the bridge was generated: dark fills, light-theme ink. */
+.th-shell .th-face,
+.th-shell .th-stage-main,
+.th-shell .th-module {
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.th-shell .th-case {
+  background: color-mix(in oklch, var(--destructive) 8%, var(--card));
+}
+
+.th-shell .th-case p {
+  color: var(--foreground);
+}
+
+.th-shell .th-library i {
+  background: var(--muted);
+}
+
+.th-shell .th-library i::after {
+  background: var(--muted-foreground);
+}
+
+.th-shell .th-library button[data-on="true"] i::after {
+  background: var(--foreground);
+}
+
 } /* @layer components */

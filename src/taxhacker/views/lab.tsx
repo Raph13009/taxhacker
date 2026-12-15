@@ -7,10 +7,11 @@ import {
   bricks,
   defaultSim,
   findingTotals,
+  ANDORRA_LIFE,
   findings,
   flowOf,
+  fraudsterPocket,
   simulate,
-  without,
   type BrickId,
   type BrickTone,
   type SimState,
@@ -30,6 +31,7 @@ export function LabView() {
   const now = useMemo(() => simulate(sim), [sim]);
   const file = useMemo(() => findings(sim), [sim]);
   const crime = useMemo(() => findingTotals(file), [file]);
+  const pocket = useMemo(() => fraudsterPocket(file), [file]);
   const on = (id: BrickId) => sim.active.includes(id);
 
   function toggle(id: BrickId) {
@@ -44,11 +46,10 @@ export function LabView() {
     setSim((current) => ({ ...current, ...partial }));
   }
 
-  const alone = useMemo(() => {
-    const off = simulate(without(sim, selected));
-    const withIt = simulate({ ...sim, active: sim.active.includes(selected) ? sim.active : [...sim.active, selected] });
-    return { off, withIt };
-  }, [sim, selected]);
+  const withSelected = useMemo(
+    () => simulate({ ...sim, active: sim.active.includes(selected) ? sim.active : [...sim.active, selected] }),
+    [sim, selected],
+  );
 
   return (
     <div className="th-term th-lab">
@@ -63,13 +64,14 @@ export function LabView() {
           b1={now.companyCash}
         />
         <Face
-          kicker="Camille"
+          kicker={pocket > 0 ? "Camille · fictif" : "Camille"}
           a="Revenu après impôt"
           a0={baseline.founderIncome}
-          a1={now.founderIncome}
+          a1={now.founderIncome + pocket}
           b="Patrimoine"
           b0={baseline.founderWealth}
-          b1={now.founderWealth}
+          b1={now.founderWealth + pocket}
+          note={pocket > 0 ? "fictif" : undefined}
         />
         <Face
           kicker="État"
@@ -113,7 +115,7 @@ export function LabView() {
         </div>
 
         <div className="th-stage-main">
-          <FlowSankey links={flowOf(now)} height={300} />
+          <FlowSankey links={flowOf(now, pocket)} height={300} />
           {file.length > 0 && (
             <div className="th-case">
               <p>Dossier · hors du résultat déclaré</p>
@@ -128,7 +130,7 @@ export function LabView() {
           )}
         </div>
 
-        <ModuleCard id={selected} sim={sim} now={now} off={alone.off} on={alone.withIt} patch={patch} />
+        <ModuleCard id={selected} sim={sim} now={now} on={withSelected} patch={patch} />
       </div>
 
       <table className="th-score">
@@ -151,8 +153,8 @@ export function LabView() {
           <Row label="Impôt personnel" before={baseline.personalTax} after={now.personalTax} better="down" />
           <Row label="TVA reversée" before={baseline.vat} after={now.vat} />
           <Row label="Cash société" before={baseline.companyCash} after={now.companyCash} />
-          <Row label="Revenu de Camille" before={baseline.founderIncome} after={now.founderIncome} />
-          <Row label="Patrimoine de Camille" before={baseline.founderWealth} after={now.founderWealth} />
+          <Row label={pocket > 0 ? "Revenu de Camille, dont fictif" : "Revenu de Camille"} before={baseline.founderIncome} after={now.founderIncome + pocket} />
+          <Row label={pocket > 0 ? "Patrimoine de Camille, dont fictif" : "Patrimoine de Camille"} before={baseline.founderWealth} after={now.founderWealth + pocket} />
         </tbody>
       </table>
     </div>
@@ -168,6 +170,7 @@ function Face({
   b0,
   b1,
   invert = false,
+  note,
 }: {
   kicker: string;
   a: string;
@@ -177,19 +180,20 @@ function Face({
   b0: number;
   b1: number;
   invert?: boolean;
+  note?: string;
 }) {
   return (
-    <article className="th-face">
+    <article className="th-face" data-file={note ? "true" : undefined}>
       <p>{kicker}</p>
       <div>
         <span>{a}</span>
         <strong>{eur(a1)}</strong>
-        <em data-move={move(a1 - a0, invert)}>{gap(a1 - a0)}</em>
+        <em data-move={move(a1 - a0, invert)}>{gap(a1 - a0)}{note && a1 !== a0 ? ` ${note}` : ""}</em>
       </div>
       <div>
         <span>{b}</span>
         <strong>{eur(b1)}</strong>
-        <em data-move={move(b1 - b0, invert)}>{gap(b1 - b0)}</em>
+        <em data-move={move(b1 - b0, invert)}>{gap(b1 - b0)}{note && b1 !== b0 ? ` ${note}` : ""}</em>
       </div>
     </article>
   );
@@ -223,33 +227,21 @@ function ModuleCard({
   id,
   sim,
   now,
-  off,
   on,
   patch,
 }: {
   id: BrickId;
   sim: SimState;
   now: Statement;
-  off: Statement;
   on: Statement;
   patch: (partial: Partial<SimState>) => void;
 }) {
   const active = sim.active.includes(id);
-  const cash = on.companyCash - off.companyCash;
-  const wealth = on.founderWealth - off.founderWealth;
-  const gov = on.government - off.government;
-  const copy = story(id, sim, on);
   return (
     <aside className="th-module" data-tone={bricks.find((item) => item.id === id)?.tone}>
       <p>{active ? "Activée" : "Éteinte"}</p>
       <h2>{bricks.find((item) => item.id === id)?.title}</h2>
-      <p>{copy.what}</p>
-      <p>{copy.who}</p>
-      <p>{copy.tax}</p>
-      <p className="th-impact">
-        Cash société {gap(cash)} · Patrimoine {gap(wealth)} · État {gap(gov)}
-      </p>
-      <p>{copy.law}</p>
+      <p>{story(id, sim, on)}</p>
       {id === "parent" && active && (
         <label>
           Dividendes versés {eur(sim.dividends)}
@@ -312,74 +304,19 @@ function ModuleCard({
 }
 
 function story(id: BrickId, sim: SimState, now: Statement) {
-  if (id === "parent") {
-    return {
-      what: `La société verse ${eur(now.dividends)}. Ce cash sort de Nordlys.`,
-      who: `La holding garde ${eur(now.holdingKept)}. Camille ne le reçoit pas : c'est du patrimoine, pas du revenu.`,
-      tax: `L'État prend ${eur(now.holdingTax)} (5 % du dividende à 25 %), au lieu de 30 % si Camille le touchait.`,
-      law: "Il faut une société mère qui détient assez de la fille, assez longtemps. Le régime n'efface pas l'impôt déjà payé par Nordlys.",
-    };
-  }
-  if (id === "cii") {
-    return {
-      what: `Le crédit de ${eur(now.cii)} baisse l'impôt société. Le chiffre d'affaires ne change pas.`,
-      who: "L'État encaisse moins. La société garde le même montant en trésorerie.",
-      tax: "C'est une économie d'impôt, pas du chiffre en plus.",
-      law: "PME, 20 % des dépenses de prototypes ou d'installations pilotes, plafond 400 000 €. Les mêmes euros ne peuvent pas aussi faire un crédit recherche.",
-    };
-  }
-  if (id === "depreciation") {
-    return {
-      what: `L'achat de ${eur(now.assetSpend)} sort de la caisse. La dotation de ${eur(now.depreciation)} baisse le résultat, pas le cash une seconde fois.`,
-      who: "Le vendeur de l'actif reçoit le prix. L'État perd l'impôt sur la dotation, soit un quart.",
-      tax: "Le patrimoine de la société échange du cash contre un actif. Le seul gain est l'impôt en moins.",
-      law: "Le bien doit être amortissable, utilisé pour l'activité, et la durée doit coller à son usage.",
-    };
-  }
-  if (id === "merger") {
-    return {
-      what: `Les charges baissent de ${eur(now.mergerOps)}, hypothèse de gestion. La fusion coûte ${eur(now.mergerCost)}.`,
-      who: "La société garde l'économie nette. L'impôt sur la plus-value latente est de " + eur(now.mergerNow + now.mergerLater) + (sim.mergerDefer ? ", reporté." : ", dû maintenant."),
-      tax: "Reporter n'annule pas l'impôt. Seule la baisse de charges crée de la valeur.",
-      law: "Le report suppose une fusion qui remplit les conditions légales. Ce modèle ne les vérifie pas.",
-    };
-  }
-  if (id === "apport") {
-    return {
-      what: `Camille reçoit ${eur(now.apportCash)} en cash. Les titres quittent son patrimoine : ce n'est pas un revenu d'activité.`,
-      who: "L'acheteur paie le prix. L'État prend l'impôt sur la plus-value, maintenant ou plus tard.",
-      tax: sim.apportEligible ? `Impôt de ${eur(now.apportDeferred)} en report. Il reste dû.` : `Impôt de ${eur(now.apportTaxDue)} payé tout de suite.`,
-      law: "Le report exige un réinvestissement. Il ne transforme pas la vente en exonération.",
-    };
-  }
-  if (id === "lbo") {
-    return {
-      what: `La banque reçoit ${eur(now.interest)} d'intérêts et ${eur(now.repayment)} de capital. Le capital ne réduit pas le résultat.`,
-      who: "L'État rend un quart des intérêts déductibles, soit moins que le coût. Le reste, " + eur(now.denied) + ", n'est pas déductible.",
-      tax: "Emprunter n'enrichit pas. L'économie d'impôt est plus petite que l'intérêt versé.",
-      law: "Les intérêts ne sont déductibles que jusqu'à 30 % du résultat, dans ce modèle simplifié.",
-    };
-  }
-  if (id === "treaty") {
-    return {
-      what: `${sim.treatyCountry} encaisse ${eur(now.foreignTax)}. La France baisse son impôt de ${eur(now.treatyCredit)}.`,
-      who: "Les deux États se partagent le même revenu. La société ne gagne rien si l'impôt étranger reste sous l'impôt français sur cette part.",
-      tax: "Éviter la double imposition n'est pas une création de richesse.",
-      law: "Il faut une activité réelle dans le pays et une convention applicable à ce revenu.",
-    };
-  }
-  if (id === "andorra") {
-    return {
-      what: "Cette brique ne change ni le résultat, ni le cash, ni l'impôt déclaré.",
-      who: sim.andorraOffence ? "Le dossier fictif rattache des fonds à une holding sans substance." : "Aucun constat d'infraction.",
-      tax: "Le préjudice n'entre pas dans les trois comptes du haut.",
-      law: "Une holding en Andorre n'est pas illégale. La France et Andorre ont une convention et échangent des informations.",
-    };
-  }
-  return {
-    what: "Ce module n'entre pas dans le calcul déclaré.",
-    who: "Les montants du dossier sont des constats, pas des curseurs de gain.",
-    tax: "Le résultat, le cash et l'impôt du haut restent ceux du modèle légal.",
-    law: "La suite du dossier est un redressement, des pénalités, et éventuellement des poursuites.",
-  };
+  if (id === "parent") return `Dividende versé à une société mère. L'impôt est de ${eur(now.holdingTax)}, soit 5 % du dividende taxés à 25 %, au lieu de 30 % si Camille le touchait.`;
+  if (id === "cii") return `Crédit d'impôt sur des dépenses de prototypes. Il baisse l'impôt société de ${eur(now.cii)}. Le chiffre d'affaires ne change pas.`;
+  if (id === "depreciation") return `Le prix d'un équipement est étalé sur ${sim.assetYears} ans. Chaque année, ${eur(now.depreciation)} baissent le résultat, donc l'impôt.`;
+  if (id === "merger") return `Deux sociétés n'en font plus qu'une. L'impôt sur la plus-value est de ${eur(now.mergerNow + now.mergerLater)}${sim.mergerDefer ? ", reporté" : ", payé tout de suite"}. Le report ne l'annule pas.`;
+  if (id === "apport") return `Camille échange ses titres contre ${eur(now.apportCash)} de cash. L'impôt sur la plus-value est ${sim.apportEligible ? `reporté : ${eur(now.apportDeferred)}` : `payé maintenant : ${eur(now.apportTaxDue)}`}.`;
+  if (id === "lbo") return `Achat d'une société avec un emprunt. La banque reçoit ${eur(now.interest)} d'intérêts. Une partie seulement baisse l'impôt.`;
+  if (id === "treaty") return `Le même revenu est imposé en France et en ${sim.treatyCountry}. La France retire l'impôt déjà payé là-bas, ${eur(now.treatyCredit)}, pour ne pas taxer deux fois.`;
+  if (id === "vat") return "TVA facturée aux clients et non reversée à l'État. Dans le dossier, 350 000 € restent chez Camille.";
+  if (id === "hidden") return "Encaissements absents du chiffre d'affaires déclaré. Dans le dossier, 600 000 € arrivent chez Camille, et 150 000 € d'impôt manquent.";
+  if (id === "residency") return "Revenus déclarés dans un pays où la personne ne vit pas. Le dossier retient 220 000 € d'impôt non payé.";
+  if (id === "workforce") return "Travail payé sans déclaration. Le dossier voit 420 000 € sortir des comptes et 90 000 € de cotisations manquantes.";
+  if (id === "abuse") return "La société paie des dépenses personnelles du dirigeant. Le dossier retient 310 000 €.";
+  if (id === "creditfraud") return "Crédit d'impôt demandé sans les dépenses qui le justifieraient. Le dossier retient 180 000 €.";
+  if (id === "andorra") return `Camille fait passer sa vie sur la holding. Dans le dossier, ${eur(ANDORRA_LIFE)} de dépenses personnelles sont payées par la société et arrivent chez elle.`;
+  return "";
 }
