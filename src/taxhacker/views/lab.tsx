@@ -20,21 +20,25 @@ import {
   type SimState,
   type Statement,
 } from "@/taxhacker/data/bricks";
+import { FraudComparator } from "@/components/FraudComparator";
+import { applyComparisonFlows } from "@/lib/fraudCalculator";
 import { eur } from "@/taxhacker/lib/format";
 
 const lanes: { tone: BrickTone; title: string }[] = [
-  { tone: "good", title: "Légal" },
-  { tone: "warn", title: "Frontière" },
-  { tone: "bad", title: "Enquête" },
+  { tone: "good", title: "Lawful" },
+  { tone: "warn", title: "Borderline" },
+  { tone: "bad", title: "Investigation" },
 ];
 
 export function LabView() {
   const [sim, setSim] = useState<SimState>(defaultSim);
+  const [compare, setCompare] = useState<string[]>([]);
   const [selected, setSelected] = useState<BrickId>("cii");
   const now = useMemo(() => simulate(sim), [sim]);
   const file = useMemo(() => findings(sim), [sim]);
   const crime = useMemo(() => findingTotals(file), [file]);
   const pocket = useMemo(() => fraudsterPocket(file), [file]);
+  const links = useMemo(() => applyComparisonFlows(flowOf(now, pocket), compare), [now, pocket, compare]);
   const on = (id: BrickId) => sim.active.includes(id);
 
   function toggle(id: BrickId) {
@@ -58,30 +62,30 @@ export function LabView() {
     <div className="th-term th-lab">
       <div className="th-faces">
         <Face
-          kicker="Société"
-          a="Résultat net"
+          kicker="Company"
+          a="Net profit"
           a0={baseline.netProfit}
           a1={now.netProfit}
-          b="Trésorerie"
+          b="Cash"
           b0={baseline.companyCash}
           b1={now.companyCash}
         />
         <Face
-          kicker={pocket > 0 ? "Camille · fictif" : "Camille"}
-          a="Revenu après impôt"
+          kicker={pocket > 0 ? "Camille · fictional" : "Camille"}
+          a="After-tax income"
           a0={baseline.founderIncome}
           a1={now.founderIncome + pocket}
-          b="Patrimoine"
+          b="Wealth"
           b0={baseline.founderWealth}
           b1={now.founderWealth + pocket}
-          note={pocket > 0 ? "fictif" : undefined}
+          note={pocket > 0 ? "fictional" : undefined}
         />
         <Face
-          kicker="État"
-          a="Impôts, TVA et cotisations"
+          kicker="Government"
+          a="Tax, VAT and contributions"
           a0={baseline.government}
           a1={now.government}
-          b="Dont impôt société"
+          b="Of which corporate tax"
           b0={baseline.corporateTax}
           b1={now.corporateTax + now.holdingTax + now.mergerNow}
         />
@@ -118,16 +122,16 @@ export function LabView() {
         </div>
 
         <div className="th-stage-main">
-          <FlowSankey links={flowOf(now, pocket)} height={300} />
+          <FlowSankey links={links} height={300} />
           {file.length > 0 && (
             <div className="th-case">
-              <p>Dossier · hors du résultat déclaré</p>
+              <p>File · outside declared profit</p>
               <ul>
-                <li><span>Enrichissement apparent</span><strong>{eur(crime.apparent)}</strong></li>
-                <li><span>Revenus non déclarés</span><strong>{eur(crime.undeclared)}</strong></li>
-                <li><span>Impôts et cotisations non payés</span><strong>{eur(crime.unpaid)}</strong></li>
-                <li><span>Fonds détournés</span><strong>{eur(crime.diverted)}</strong></li>
-                <li><span>Préjudice retenu</span><strong>{eur(crime.prejudice)}</strong></li>
+                <li><span>Apparent enrichment</span><strong>{eur(crime.apparent)}</strong></li>
+                <li><span>Undeclared income</span><strong>{eur(crime.undeclared)}</strong></li>
+                <li><span>Unpaid tax and contributions</span><strong>{eur(crime.unpaid)}</strong></li>
+                <li><span>Diverted funds</span><strong>{eur(crime.diverted)}</strong></li>
+                <li><span>Assessed loss</span><strong>{eur(crime.prejudice)}</strong></li>
               </ul>
             </div>
           )}
@@ -136,28 +140,33 @@ export function LabView() {
         <ModuleCard id={selected} sim={sim} now={now} on={withSelected} patch={patch} />
       </div>
 
+      <FraudComparator
+        activeIds={compare}
+        onToggle={(id) => setCompare((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]))}
+      />
+
       <table className="th-score">
         <thead>
           <tr>
-            <th>Avant / après</th>
-            <th>Départ</th>
-            <th>Maintenant</th>
-            <th>Écart</th>
+            <th>Before / after</th>
+            <th>Start</th>
+            <th>Now</th>
+            <th>Change</th>
           </tr>
         </thead>
         <tbody>
-          <Row label="Chiffre d'affaires" before={baseline.revenue} after={now.revenue} />
-          <Row label="Charges d'exploitation" before={baseline.opex} after={now.opex} better="down" />
-          <Row label="Salaires" before={baseline.salary} after={now.salary} />
-          <Row label="Cotisations" before={baseline.social} after={now.social} />
-          <Row label="Coût du financement" before={baseline.interest} after={now.interest} better="down" />
-          <Row label="Résultat imposable" before={baseline.taxable} after={now.taxable} />
-          <Row label="Impôt société" before={baseline.corporateTax} after={now.corporateTax} better="down" />
-          <Row label="Impôt personnel" before={baseline.personalTax} after={now.personalTax} better="down" />
-          <Row label="TVA reversée" before={baseline.vat} after={now.vat} />
-          <Row label="Cash société" before={baseline.companyCash} after={now.companyCash} />
-          <Row label={pocket > 0 ? "Revenu de Camille, dont fictif" : "Revenu de Camille"} before={baseline.founderIncome} after={now.founderIncome + pocket} />
-          <Row label={pocket > 0 ? "Patrimoine de Camille, dont fictif" : "Patrimoine de Camille"} before={baseline.founderWealth} after={now.founderWealth + pocket} />
+          <Row label="Revenue" before={baseline.revenue} after={now.revenue} />
+          <Row label="Operating expenses" before={baseline.opex} after={now.opex} better="down" />
+          <Row label="Salaries" before={baseline.salary} after={now.salary} />
+          <Row label="Social contributions" before={baseline.social} after={now.social} />
+          <Row label="Financing cost" before={baseline.interest} after={now.interest} better="down" />
+          <Row label="Taxable profit" before={baseline.taxable} after={now.taxable} />
+          <Row label="Corporate tax" before={baseline.corporateTax} after={now.corporateTax} better="down" />
+          <Row label="Personal tax" before={baseline.personalTax} after={now.personalTax} better="down" />
+          <Row label="VAT remitted" before={baseline.vat} after={now.vat} />
+          <Row label="Company cash" before={baseline.companyCash} after={now.companyCash} />
+          <Row label={pocket > 0 ? "Camille's income, including fictional" : "Camille's income"} before={baseline.founderIncome} after={now.founderIncome + pocket} />
+          <Row label={pocket > 0 ? "Camille's wealth, including fictional" : "Camille's wealth"} before={baseline.founderWealth} after={now.founderWealth + pocket} />
         </tbody>
       </table>
     </div>
@@ -242,58 +251,58 @@ function ModuleCard({
   const active = sim.active.includes(id);
   return (
     <aside className="th-module" data-tone={bricks.find((item) => item.id === id)?.tone}>
-      <p>{active ? "Activée" : "Éteinte"}</p>
+      <p>{active ? "On" : "Off"}</p>
       <h2>{bricks.find((item) => item.id === id)?.title}</h2>
       <p>{story(id, sim, on)}</p>
       {id === "parent" && active && (
         <label>
-          Dividendes versés {eur(sim.dividends)}
-          <Slider className="my-2" min={0} max={800000} step={50000} value={[sim.dividends]} onValueChange={([v]) => patch({ dividends: v })} aria-label="Dividendes versés" />
+          Dividends paid {eur(sim.dividends)}
+          <Slider className="my-2" min={0} max={800000} step={50000} value={[sim.dividends]} onValueChange={([v]) => patch({ dividends: v })} aria-label="Dividends paid" />
         </label>
       )}
       {id === "cii" && active && (
         <label>
-          Dépenses {eur(sim.ciiSpend)} · crédit {eur(now.cii)}
-          <Slider className="my-2" min={0} max={600000} step={20000} value={[sim.ciiSpend]} onValueChange={([v]) => patch({ ciiSpend: v })} aria-label="Dépenses d'innovation" />
+          Spend {eur(sim.ciiSpend)} · credit {eur(now.cii)}
+          <Slider className="my-2" min={0} max={600000} step={20000} value={[sim.ciiSpend]} onValueChange={([v]) => patch({ ciiSpend: v })} aria-label="Innovation spend" />
         </label>
       )}
       {id === "depreciation" && active && (
         <label>
-          Achat {eur(sim.assetCost)} · {sim.assetYears} ans · dotation {eur(now.depreciation)}
-          <Slider className="my-2" min={50000} max={500000} step={10000} value={[sim.assetCost]} onValueChange={([v]) => patch({ assetCost: v })} aria-label="Prix d'achat de l'actif" />
+          Purchase {eur(sim.assetCost)} · {sim.assetYears} years · charge {eur(now.depreciation)}
+          <Slider className="my-2" min={50000} max={500000} step={10000} value={[sim.assetCost]} onValueChange={([v]) => patch({ assetCost: v })} aria-label="Asset purchase price" />
         </label>
       )}
       {id === "merger" && active && (
         <label>
-          Impôt immédiat {eur(now.mergerNow)} · reporté {eur(now.mergerLater)}
+          Tax due now {eur(now.mergerNow)} · deferred {eur(now.mergerLater)}
           <Button variant="outline" size="sm" className="self-start" onClick={() => patch({ mergerDefer: !sim.mergerDefer })}>
-            {sim.mergerDefer ? "Report" : "Immédiat"}
+            {sim.mergerDefer ? "Deferred" : "Due now"}
           </Button>
         </label>
       )}
       {id === "apport" && active && (
         <label>
-          Cash de cession {eur(now.apportCash)} · impôt {eur(now.apportTaxDue + now.apportDeferred)}
+          Sale proceeds {eur(now.apportCash)} · tax {eur(now.apportTaxDue + now.apportDeferred)}
           <Button variant="outline" size="sm" className="self-start" onClick={() => patch({ apportEligible: !sim.apportEligible })}>
-            {sim.apportEligible ? "En report" : "Dû maintenant"}
+            {sim.apportEligible ? "Deferred" : "Due now"}
           </Button>
         </label>
       )}
       {id === "lbo" && active && (
         <label>
-          Intérêts {eur(now.interest)} · dont {eur(now.denied)} non déductibles · dette restante {eur(now.debtLeft)}
-          <Slider className="my-2" min={0} max={4000000} step={100000} value={[sim.lboPrincipal]} onValueChange={([v]) => patch({ lboPrincipal: v })} aria-label="Montant emprunté" />
+          Interest {eur(now.interest)} · of which {eur(now.denied)} non-deductible · debt left {eur(now.debtLeft)}
+          <Slider className="my-2" min={0} max={4000000} step={100000} value={[sim.lboPrincipal]} onValueChange={([v]) => patch({ lboPrincipal: v })} aria-label="Amount borrowed" />
         </label>
       )}
       {id === "treaty" && active && (
         <label>
-          {sim.treatyCountry} · crédit {eur(now.treatyCredit)} · impôt étranger {eur(now.foreignTax)}
+          {sim.treatyCountry} · credit {eur(now.treatyCredit)} · foreign tax {eur(now.foreignTax)}
           <Select value={sim.treatyCountry} onValueChange={(v) => patch({ treatyCountry: v })}>
-            <SelectTrigger className="my-2 w-full" aria-label="Pays de la convention">
+            <SelectTrigger className="my-2 w-full" aria-label="Treaty country">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {["Allemagne", "Pays-Bas", "Espagne", "États-Unis"].map((country) => (
+              {["Germany", "Netherlands", "Spain", "United States"].map((country) => (
                 <SelectItem key={country} value={country}>
                   {country}
                 </SelectItem>
@@ -305,7 +314,7 @@ function ModuleCard({
       {id === "andorra" && (
         <label>
           <Button variant="outline" size="sm" className="self-start" onClick={() => patch({ andorraOffence: !sim.andorraOffence })}>
-            {sim.andorraOffence ? "Infraction dans le dossier" : "Pas d'infraction constatée"}
+            {sim.andorraOffence ? "Offence in the file" : "No offence on file"}
           </Button>
         </label>
       )}
@@ -314,19 +323,19 @@ function ModuleCard({
 }
 
 function story(id: BrickId, sim: SimState, now: Statement) {
-  if (id === "parent") return `Dividende versé à une société mère. L'impôt est de ${eur(now.holdingTax)}, soit 5 % du dividende taxés à 25 %, au lieu de 30 % si Camille le touchait.`;
-  if (id === "cii") return `Crédit d'impôt sur des dépenses de prototypes. Il baisse l'impôt société de ${eur(now.cii)}. Le chiffre d'affaires ne change pas.`;
-  if (id === "depreciation") return `Le prix d'un équipement est étalé sur ${sim.assetYears} ans. Chaque année, ${eur(now.depreciation)} baissent le résultat, donc l'impôt.`;
-  if (id === "merger") return `Deux sociétés n'en font plus qu'une. L'impôt sur la plus-value est de ${eur(now.mergerNow + now.mergerLater)}${sim.mergerDefer ? ", reporté" : ", payé tout de suite"}. Le report ne l'annule pas.`;
-  if (id === "apport") return `Camille échange ses titres contre ${eur(now.apportCash)} de cash. L'impôt sur la plus-value est ${sim.apportEligible ? `reporté : ${eur(now.apportDeferred)}` : `payé maintenant : ${eur(now.apportTaxDue)}`}.`;
-  if (id === "lbo") return `Achat d'une société avec un emprunt. La banque reçoit ${eur(now.interest)} d'intérêts. Une partie seulement baisse l'impôt.`;
-  if (id === "treaty") return `Le même revenu est imposé en France et en ${sim.treatyCountry}. La France retire l'impôt déjà payé là-bas, ${eur(now.treatyCredit)}, pour ne pas taxer deux fois.`;
-  if (id === "vat") return "TVA facturée aux clients et non reversée à l'État. Dans le dossier, 350 000 € restent chez Camille.";
-  if (id === "hidden") return "Encaissements absents du chiffre d'affaires déclaré. Dans le dossier, 600 000 € arrivent chez Camille, et 150 000 € d'impôt manquent.";
-  if (id === "residency") return "Revenus déclarés dans un pays où la personne ne vit pas. Le dossier retient 220 000 € d'impôt non payé.";
-  if (id === "workforce") return "Travail payé sans déclaration. Le dossier voit 420 000 € sortir des comptes et 90 000 € de cotisations manquantes.";
-  if (id === "abuse") return "La société paie des dépenses personnelles du dirigeant. Le dossier retient 310 000 €.";
-  if (id === "creditfraud") return "Crédit d'impôt demandé sans les dépenses qui le justifieraient. Le dossier retient 180 000 €.";
-  if (id === "andorra") return `Camille fait passer sa vie sur la holding. Dans le dossier, ${eur(ANDORRA_LIFE)} de dépenses personnelles sont payées par la société et arrivent chez elle.`;
+  if (id === "parent") return `A dividend paid to a parent company. Tax is ${eur(now.holdingTax)}: 5% of the dividend taxed at 25%, instead of 30% if Camille received it personally.`;
+  if (id === "cii") return `A tax credit on prototype spending. It cuts corporate tax by ${eur(now.cii)}. Revenue does not change.`;
+  if (id === "depreciation") return `The price of equipment is spread over ${sim.assetYears} years. Each year, ${eur(now.depreciation)} reduces profit, and therefore tax.`;
+  if (id === "merger") return `Two companies become one. Tax on the gain is ${eur(now.mergerNow + now.mergerLater)}${sim.mergerDefer ? ", deferred" : ", paid now"}. Deferral does not cancel it.`;
+  if (id === "apport") return `Camille swaps her shares for ${eur(now.apportCash)} in cash. Tax on the gain is ${sim.apportEligible ? `deferred: ${eur(now.apportDeferred)}` : `paid now: ${eur(now.apportTaxDue)}`}.`;
+  if (id === "lbo") return `A company bought with borrowed money. The bank receives ${eur(now.interest)} of interest. Only part of that reduces tax.`;
+  if (id === "treaty") return `The same income is taxed in France and in ${sim.treatyCountry}. France deducts the tax already paid there, ${eur(now.treatyCredit)}, so it is not taxed twice.`;
+  if (id === "vat") return "VAT charged to customers and not paid to the state. In the file, €350,000 stays with Camille.";
+  if (id === "hidden") return "Receipts missing from declared revenue. In the file, €600,000 reaches Camille, and €150,000 of tax is missing.";
+  if (id === "residency") return "Income declared in a country where the person does not live. The file records €220,000 of unpaid tax.";
+  if (id === "workforce") return "Work paid with no payroll filing. The file shows €420,000 leaving the accounts and €90,000 of missing contributions.";
+  if (id === "abuse") return "The company pays the founder's personal expenses. The file records €310,000.";
+  if (id === "creditfraud") return "A tax credit claimed without the spending that would justify it. The file records €180,000.";
+  if (id === "andorra") return `Camille runs her living costs through the holding. In the file, ${eur(ANDORRA_LIFE)} of personal expenses are paid by the company and land with her.`;
   return "";
 }

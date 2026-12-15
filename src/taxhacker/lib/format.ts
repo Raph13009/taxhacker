@@ -1,6 +1,6 @@
 export function eur(n: number) {
   const abs = Math.abs(n);
-  const formatted = new Intl.NumberFormat("fr-FR", {
+  const formatted = new Intl.NumberFormat("en-GB", {
     style: "currency",
     currency: "EUR",
     maximumFractionDigits: 0,

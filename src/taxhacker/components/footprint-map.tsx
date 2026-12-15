@@ -8,12 +8,12 @@ export function FootprintMap({
   andorraHot: boolean;
 }) {
   return (
-    <svg className="th-foot" viewBox="0 0 640 180" role="img" aria-label="Empreinte géographique">
+    <svg className="th-foot" viewBox="0 0 640 180" role="img" aria-label="Geographic footprint">
       <rect x="16" y="24" width="190" height="130" rx="12" />
       <rect x="222" y="24" width="190" height="130" rx="12" />
       <rect x="428" y="24" width="196" height="130" rx="12" data-hot={andorraHot} />
       <text x="36" y="48">France</text>
-      <text x="242" y="48">Activité réelle</text>
+      <text x="242" y="48">Real activity</text>
       <text x="448" y="48">Andorre</text>
       <g className="pin">
         <circle cx="90" cy="100" r="6" />

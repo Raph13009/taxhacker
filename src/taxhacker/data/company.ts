@@ -17,7 +17,7 @@ export const company: Company = {
     role: "CFO",
     email: "camille.restrepo@nordlys.example",
   },
-  regime: "IS réel normal · TVA sur les débits · BIC",
+  regime: "Standard corporate tax · VAT on invoices · business income",
   jeiUntil: "2024-12-31",
 };
 

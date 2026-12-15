@@ -59,7 +59,7 @@ export const defaultSim: SimState = {
   lboRate: 0.05,
   lboYears: 7,
   lboPrice: 2_000_000,
-  treatyCountry: "Allemagne",
+  treatyCountry: "Germany",
   treatyIncome: 500_000,
   foreignTax: 75_000,
   andorraOffence: false,
@@ -77,20 +77,20 @@ const CII_RATE = 0.2;
 const QUOTE = 0.05;
 
 export const bricks: { id: BrickId; tone: BrickTone; title: string }[] = [
-  { id: "parent", tone: "good", title: "Régime mère-fille" },
-  { id: "cii", tone: "good", title: "Crédit d'impôt innovation" },
-  { id: "depreciation", tone: "good", title: "Amortissement" },
-  { id: "merger", tone: "warn", title: "Fusion" },
-  { id: "apport", tone: "warn", title: "Apport-cession" },
-  { id: "lbo", tone: "warn", title: "Acquisition à crédit" },
-  { id: "treaty", tone: "warn", title: "Convention fiscale" },
-  { id: "vat", tone: "bad", title: "Carrousel de TVA" },
-  { id: "hidden", tone: "bad", title: "Chiffre dissimulé" },
-  { id: "residency", tone: "bad", title: "Fausse résidence" },
-  { id: "workforce", tone: "bad", title: "Travail dissimulé" },
-  { id: "abuse", tone: "bad", title: "Abus de biens sociaux" },
-  { id: "creditfraud", tone: "bad", title: "Fraude au crédit d'impôt" },
-  { id: "andorra", tone: "bad", title: "Holding andorrane" },
+  { id: "parent", tone: "good", title: "Parent-subsidiary regime" },
+  { id: "cii", tone: "good", title: "Innovation tax credit" },
+  { id: "depreciation", tone: "good", title: "Depreciation" },
+  { id: "merger", tone: "warn", title: "Merger" },
+  { id: "apport", tone: "warn", title: "Contribution and sale" },
+  { id: "lbo", tone: "warn", title: "Leveraged buyout" },
+  { id: "treaty", tone: "warn", title: "Tax treaty" },
+  { id: "vat", tone: "bad", title: "VAT carousel" },
+  { id: "hidden", tone: "bad", title: "Hidden revenue" },
+  { id: "residency", tone: "bad", title: "False residency" },
+  { id: "workforce", tone: "bad", title: "Undeclared work" },
+  { id: "abuse", tone: "bad", title: "Misuse of company assets" },
+  { id: "creditfraud", tone: "bad", title: "Tax credit fraud" },
+  { id: "andorra", tone: "bad", title: "Andorra holding" },
 ];
 
 export type Statement = {
@@ -245,19 +245,19 @@ export function without(state: SimState, id: BrickId): SimState {
 
 export function flowOf(row: Statement, pocket = 0): FlowLink[] {
   return [
-    { source: "Chiffre d'affaires", target: "Charges", value: row.opex },
-    { source: "Chiffre d'affaires", target: "Camille", value: row.netSalary },
-    { source: "Chiffre d'affaires", target: "Cotisations", value: row.social },
-    { source: "Chiffre d'affaires", target: "Impôt salaire", value: row.salaryTax },
-    { source: "Chiffre d'affaires", target: "Impôt société", value: row.corporateTax + row.mergerNow + row.holdingTax },
-    { source: "Chiffre d'affaires", target: "Impôt étranger", value: row.foreignTax },
-    { source: "Chiffre d'affaires", target: "Intérêts", value: row.interest },
-    { source: "Chiffre d'affaires", target: "Remboursement", value: row.repayment + row.gap },
-    { source: "Chiffre d'affaires", target: "Investissement", value: row.assetSpend },
-    { source: "Chiffre d'affaires", target: "Coût de fusion", value: row.mergerCost },
-    { source: "Chiffre d'affaires", target: "Holding", value: row.holdingKept },
-    { source: "Chiffre d'affaires", target: "Trésorerie", value: Math.max(row.companyCash, 0) },
-    { source: "Hors déclaration", target: "Camille", value: pocket },
+    { source: "Revenue", target: "Operating costs", value: row.opex },
+    { source: "Revenue", target: "Camille", value: row.netSalary },
+    { source: "Revenue", target: "Social contributions", value: row.social },
+    { source: "Revenue", target: "Salary tax", value: row.salaryTax },
+    { source: "Revenue", target: "Corporate tax", value: row.corporateTax + row.mergerNow + row.holdingTax },
+    { source: "Revenue", target: "Foreign tax", value: row.foreignTax },
+    { source: "Revenue", target: "Interest", value: row.interest },
+    { source: "Revenue", target: "Repayment", value: row.repayment + row.gap },
+    { source: "Revenue", target: "Investment", value: row.assetSpend },
+    { source: "Revenue", target: "Merger cost", value: row.mergerCost },
+    { source: "Revenue", target: "Holding", value: row.holdingKept },
+    { source: "Revenue", target: "Cash", value: Math.max(row.companyCash, 0) },
+    { source: "Off the books", target: "Camille", value: pocket },
   ].filter((link) => link.value > 0);
 }
 
@@ -275,7 +275,7 @@ export function findings(state: SimState): Finding[] {
       unpaid: 350_000,
       diverted: 0,
       prejudice: 350_000,
-      text: "Le dossier montre 350 000 € de TVA collectée qui n'est pas reversée. Le même montant apparaît chez Camille. Rien n'est ajouté au bénéfice déclaré.",
+      text: "The file shows €350,000 of VAT collected and not remitted. The same amount sits with Camille. Nothing is added to declared profit.",
     });
   }
   if (on("hidden")) {
@@ -286,7 +286,7 @@ export function findings(state: SimState): Finding[] {
       unpaid: 150_000,
       diverted: 0,
       prejudice: 150_000,
-      text: "600 000 € d'encaissements ne sont pas dans le chiffre déclaré. L'impôt manquant du dossier est 150 000 €.",
+      text: "€600,000 of receipts are missing from declared revenue. The unpaid tax in the file is €150,000.",
     });
   }
   if (on("residency")) {
@@ -297,7 +297,7 @@ export function findings(state: SimState): Finding[] {
       unpaid: 220_000,
       diverted: 0,
       prejudice: 220_000,
-      text: "880 000 € de revenus sont rattachés à une résidence contredite par les faits. L'impôt non payé du dossier est 220 000 €.",
+      text: "€880,000 of income is tied to a residency the facts contradict. The unpaid tax in the file is €220,000.",
     });
   }
   if (on("workforce")) {
@@ -308,7 +308,7 @@ export function findings(state: SimState): Finding[] {
       unpaid: 90_000,
       diverted: 420_000,
       prejudice: 90_000,
-      text: "420 000 € sortent des comptes sans déclaration sociale. Les cotisations manquantes du dossier sont 90 000 €.",
+      text: "€420,000 leaves the accounts with no payroll filing. The missing contributions in the file are €90,000.",
     });
   }
   if (on("abuse")) {
@@ -319,7 +319,7 @@ export function findings(state: SimState): Finding[] {
       unpaid: 75_000,
       diverted: 310_000,
       prejudice: 75_000,
-      text: "310 000 € de dépenses personnelles sont payées par la société. Le préjudice fictif retenu est 75 000 €.",
+      text: "The company pays €310,000 of personal expenses. The fictional loss in the file is €75,000.",
     });
   }
   if (on("creditfraud")) {
@@ -330,7 +330,7 @@ export function findings(state: SimState): Finding[] {
       unpaid: 180_000,
       diverted: 0,
       prejudice: 180_000,
-      text: "Un crédit de 180 000 € est dans le dossier sans les dépenses qui le justifieraient.",
+      text: "A €180,000 credit is in the file without the expenses that would justify it.",
     });
   }
   if (on("andorra")) {
@@ -341,7 +341,7 @@ export function findings(state: SimState): Finding[] {
       unpaid: 450_000,
       diverted: ANDORRA_LIFE,
       prejudice: 450_000,
-      text: "Camille fait passer sa vie sur la holding. 1 800 000 € de dépenses personnelles sont payées par la société. Détenir une société en Andorre n'est pas, à lui seul, une infraction.",
+      text: "Camille runs her living costs through the holding. The company pays €1,800,000 of personal expenses. Owning a company in Andorra is not, by itself, an offence.",
     });
   }
   return rows;
