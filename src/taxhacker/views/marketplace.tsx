@@ -1,57 +1,35 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { useState } from "react";
 import { when } from "@/taxhacker/lib/format";
 import { useTaxHacker } from "@/taxhacker/state/store";
 import { PageTitle } from "@/taxhacker/components/ui-bits";
+import { useUploadFiles } from "@/taxhacker/components/file-drop";
 
 export function MarketplaceView() {
-  const { data, addUpload } = useTaxHacker();
-  const [over, setOver] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-
-  async function handleFiles(files: FileList | null) {
-    if (!files?.length) return;
-    setBusy(true);
-    try {
-      const doc = await addUpload(files[0]);
-      setMessage(`${doc.name} is in this session. ${doc.notes}`);
-    } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Upload failed");
-    }
-    setBusy(false);
-  }
+  const { data } = useTaxHacker();
+  const upload = useUploadFiles();
 
   return (
     <>
-      <PageTitle title="Marketplace">
+      <PageTitle title="Documents">
         File upload is live in the browser session. Accounting, bank, payroll, and Stripe connectors are labelled Demo
         and serve the seed file.
       </PageTitle>
-      <label
-        className="th-drop"
-        data-over={over}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setOver(false);
-          handleFiles(e.dataTransfer.files);
-        }}
-      >
+      {/* The drop itself is handled page-wide by FileDropOverlay; this zone is the visible target and the picker. */}
+      <label className="th-drop">
         <input
           type="file"
-          accept=".csv,.txt,.pdf,.json,.md,.xml"
+          accept=".csv,.tsv,.txt,.pdf,.json,.md,.xml"
+          multiple
           hidden
-          onChange={(e) => handleFiles(e.target.files)}
+          onChange={(e) => {
+            const files = e.target.files ? Array.from(e.target.files) : [];
+            e.target.value = "";
+            if (files.length) void upload(files);
+          }}
         />
-        {busy ? "Reading file…" : "Drop a CSV, PDF, or text export — or click to choose"}
-        {message && <div style={{ marginTop: 8, color: "var(--th-vellum)" }}>{message}</div>}
+        Drop CSV, PDF, or text exports anywhere on the page — or click to choose
       </label>
       <div className="th-grid th-three">
         {data.connectors.map((c) => (

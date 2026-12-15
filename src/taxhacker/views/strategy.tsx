@@ -152,7 +152,7 @@ export function StrategyView() {
             <p className="th-aside">{s.substance}</p>
             <p className="th-aside">Not validated. A lawyer still has to sign the position.</p>
             <Button asChild variant="outline" className="self-start">
-              <Link href={thHref(`/redteam?scenario=${s.id}`)}>Watch the red team</Link>
+              <Link href={thHref(`/scenarios/red-team?scenario=${s.id}`)}>Watch the red team</Link>
             </Button>
           </article>
         ))}
