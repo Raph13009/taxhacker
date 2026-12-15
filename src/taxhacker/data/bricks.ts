@@ -183,7 +183,7 @@ function piece(
 function place(nodes: BoardNode[]): BoardNode[] {
   return nodes.map((item, index) => ({
     ...item,
-    position: { x: 12 + (index % 3) * 248, y: 8 + Math.floor(index / 3) * 188 },
+    position: { x: 16 + (index % 2) * 230, y: 12 + Math.floor(index / 2) * 140 },
   }));
 }
 
