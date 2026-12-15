@@ -390,6 +390,20 @@
   background: rgba(232, 64, 31, 0.08);
 }
 
+.th-shell .th-lab-graph {
+  border-radius: 0;
+  background: #f3f3ee;
+}
+.th-shell .th-lab .th-lanes button {
+  border-radius: 0;
+}
+.th-shell .th-lab .th-bricks article {
+  border-radius: 0;
+}
+.th-shell .th-lab .th-entity {
+  border-radius: 0;
+}
+
 /* ------------------------------------------------------------------ */
 /* Hand-written: tokens, type, shell, controls, surfaces.             */
 /* ------------------------------------------------------------------ */

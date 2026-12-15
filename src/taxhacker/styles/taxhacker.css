@@ -1876,15 +1876,27 @@
   top: 73px;
   z-index: 18;
   display: grid;
-  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  align-items: end;
-  padding: 14px 18px;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 0;
   border: 1px solid var(--th-line);
   border-radius: 16px;
   background: rgba(16, 24, 38, 0.96);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.th-camille article {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr 0.8fr;
+  gap: 8px;
+  align-items: end;
+  padding: 14px 18px;
+}
+
+.th-camille article + article {
+  border-left: 1px solid var(--th-line);
 }
 
 .th-camille p {
@@ -1909,13 +1921,31 @@
 }
 
 .th-camille b[data-move="up"] { color: var(--th-ledger); }
-.th-camille b[data-move="down"] { color: var(--th-coral); }
+.th-camille b[data-move="down"],
+.th-camille b[data-move="risk"] { color: var(--th-coral); }
 .th-camille b[data-move="flat"] { color: var(--th-fog); }
 
+.th-camille em {
+  display: block;
+  margin-top: 4px;
+  color: var(--th-coral);
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 @media (max-width: 800px) {
+  .th-camille,
+  .th-camille article {
+    grid-template-columns: 1fr;
+  }
   .th-camille {
-    grid-template-columns: 1fr 1fr;
     top: 64px;
+  }
+  .th-camille article + article {
+    border-left: 0;
+    border-top: 1px solid var(--th-line);
   }
 }
 
@@ -1958,7 +1988,8 @@
 }
 
 .th-score td[data-move="up"] { color: var(--th-ledger); }
-.th-score td[data-move="down"] { color: var(--th-coral); }
+.th-score td[data-move="down"],
+.th-score td[data-move="risk"] { color: var(--th-coral); }
 .th-score td[data-move="flat"] { color: var(--th-fog); }
 
 .th-score tr.is-risk th,
@@ -2102,6 +2133,152 @@
   border: 1px solid var(--th-coral);
   color: #f0d2cc;
   background: rgba(224, 122, 106, 0.08);
+}
+
+.th-lab {
+  gap: 8px;
+}
+
+.th-lab-fit {
+  display: grid;
+  grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.th-lab-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.th-lab-graph {
+  border: 1px solid var(--th-line);
+  border-radius: 12px;
+  background: #070d18;
+  overflow: hidden;
+}
+
+.th-lab .th-camille article {
+  padding: 8px 12px;
+}
+
+.th-lab .th-camille strong {
+  font-size: 20px;
+}
+
+.th-lab .th-camille b {
+  font-size: 13px;
+}
+
+.th-lab .th-camille p {
+  margin-bottom: 2px;
+  font-size: 10px;
+}
+
+.th-lab .th-score th,
+.th-lab .th-score td {
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+
+.th-lab .th-score td:nth-child(3),
+.th-lab .th-score thead th {
+  font-size: 11px;
+}
+
+.th-lab .th-lanes {
+  gap: 6px;
+}
+
+.th-lab .th-lanes button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.th-lab .th-lanes strong,
+.th-lab .th-lanes em {
+  display: inline;
+  margin: 0;
+  font-size: 13px;
+}
+
+.th-lab .th-bricks {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.th-lab .th-bricks article {
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.th-lab .th-bricks header {
+  align-items: center;
+}
+
+.th-lab .th-bricks header span {
+  display: none;
+}
+
+.th-lab .th-bricks strong {
+  font-size: 13px;
+}
+
+.th-lab .th-bricks label {
+  margin-top: 6px;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.th-lab .th-switch {
+  width: 32px;
+  height: 18px;
+  padding: 2px;
+}
+
+.th-lab .th-switch i {
+  width: 14px;
+  height: 14px;
+}
+
+.th-lab .th-switch[aria-pressed="true"] i {
+  margin-left: 14px;
+}
+
+.th-lab .th-entity {
+  width: 176px;
+  padding: 7px 8px 8px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.th-lab .th-entity strong {
+  font-size: 13px;
+}
+
+.th-lab .th-entity span,
+.th-lab .th-entity em,
+.th-lab .th-entity b {
+  margin-top: 1px;
+  font-size: 11px;
+}
+
+.th-lab .th-investigator {
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid var(--th-line);
+  border-radius: 0;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .th-lab-fit {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

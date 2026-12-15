@@ -26,7 +26,7 @@ const COLOR: Record<string, string> = {
   Trésorerie: PALETTE.success,
 };
 
-export function FlowSankey({ links }: { links: FlowLink[] }) {
+export function FlowSankey({ links, height = 320 }: { links: FlowLink[]; height?: number }) {
   const names = new Set<string>();
   for (const link of links) {
     names.add(link.source);
@@ -48,5 +48,5 @@ export function FlowSankey({ links }: { links: FlowLink[] }) {
       },
     ],
   };
-  return <ReactECharts option={option} style={{ height: 320, width: "100%" }} />;
+  return <ReactECharts option={option} style={{ height, width: "100%" }} />;
 }

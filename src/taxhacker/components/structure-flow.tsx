@@ -27,6 +27,8 @@ export function StructureFlow({
     position: node.position,
     data: node.data,
     draggable: false,
+    width: 180,
+    height: 108,
   }));
   const flowEdges: Edge[] = edges.map((edge) => ({
     id: edge.id,
@@ -49,13 +51,13 @@ export function StructureFlow({
         edges={flowEdges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
+        fitViewOptions={{ padding: 0.12 }}
         nodesDraggable={false}
         nodesConnectable={false}
         elementsSelectable
         onNodeClick={(_, node) => onSelect?.(node.id)}
         panOnScroll
-        minZoom={0.45}
+        minZoom={0.25}
         maxZoom={1.3}
       >
         <Background variant={BackgroundVariant.Lines} gap={28} color={PALETTE.grid} />

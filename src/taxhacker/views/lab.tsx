@@ -7,7 +7,6 @@ import { StructureFlow } from "@/taxhacker/components/structure-flow";
 import {
   ANDORRA_LOSS,
   ANDORRA_POCKET,
-  CEO_SALARY,
   baselineScore,
   bricks,
   defaultSim,
@@ -57,35 +56,49 @@ export function LabView() {
     { label: "Trésorerie", before: eur(baselineScore.cash), after: eur(now.cash), delta: now.cash - baselineScore.cash, kind: "money" as const, better: "up" as const },
   ];
   const ceoDelta = now.ceo - baselineScore.ceo;
+  const ebitdaDelta = now.ebitda - baselineScore.ebitda;
+  const lawfulCeo = ceoDelta - price.pocket;
+  const ceoMove = price.pocket > 0 ? "risk" : lawfulCeo > 0 ? "up" : lawfulCeo < 0 ? "down" : "flat";
 
   return (
     <div className="th-term th-lab">
-      <header className="th-lab-hero">
-        <p>Nordlys SAS · la référence, c'est Camille</p>
-        <h1>Ce qui change quand tu poses une brique.</h1>
-      </header>
-
       <aside className="th-camille">
-        <div>
-          <p>Camille · cash de l'année</p>
-          <strong>{eur(now.ceo)}</strong>
-        </div>
-        <div>
-          <p>Départ</p>
-          <b>{eur(baselineScore.ceo)}</b>
-        </div>
-        <div>
-          <p>Écart</p>
-          <b data-move={ceoDelta > 0 ? "up" : ceoDelta < 0 ? "down" : "flat"}>
-            {ceoDelta === 0 ? "—" : `${ceoDelta > 0 ? "+" : ""}${eur(ceoDelta)}`}
-          </b>
-        </div>
-        <div>
-          <p>Dont enquête</p>
-          <b data-move={price.pocket > 0 ? "down" : "flat"}>{price.pocket > 0 ? `+${eur(price.pocket)}` : "—"}</b>
-        </div>
+        <article>
+          <div>
+            <p>EBITDA</p>
+            <strong>{eur(now.ebitda)}</strong>
+          </div>
+          <div>
+            <p>Départ</p>
+            <b>{eur(baselineScore.ebitda)}</b>
+          </div>
+          <div>
+            <p>Écart</p>
+            <b data-move={ebitdaDelta > 0 ? "up" : ebitdaDelta < 0 ? "down" : "flat"}>
+              {ebitdaDelta === 0 ? "—" : `${ebitdaDelta > 0 ? "+" : ""}${eur(ebitdaDelta)}`}
+            </b>
+          </div>
+        </article>
+        <article>
+          <div>
+            <p>Camille · cash de l'année</p>
+            <strong>{eur(now.ceo)}</strong>
+          </div>
+          <div>
+            <p>Départ</p>
+            <b>{eur(baselineScore.ceo)}</b>
+          </div>
+          <div>
+            <p>Écart</p>
+            <b data-move={ceoMove}>
+              {ceoDelta === 0 ? "—" : `${ceoDelta > 0 ? "+" : ""}${eur(ceoDelta)}`}
+            </b>
+          </div>
+        </article>
       </aside>
 
+      <div className="th-lab-fit">
+        <div className="th-lab-side">
       <table className="th-score">
         <thead>
           <tr>
@@ -115,22 +128,17 @@ export function LabView() {
             <th>Préjudice fictif</th>
             <td>{eur(0)}</td>
             <td>{eur(now.prejudice)}</td>
-            <td data-move={now.prejudice > 0 ? "down" : "flat"}>{now.prejudice > 0 ? `+${eur(now.prejudice)}` : "—"}</td>
+            <td data-move={now.prejudice > 0 ? "risk" : "flat"}>{now.prejudice > 0 ? eur(now.prejudice) : "—"}</td>
           </tr>
         </tbody>
       </table>
-      <p className="th-score-note">
-        Le salaire de {eur(CEO_SALARY)} est déjà dans l'EBITDA. Le cash d'enquête est chez Camille, pas dans la trésorerie de la société. Le préjudice est la perte du Trésor.
-      </p>
-
       <div className="th-lanes" role="tablist">
         {lanes.map((item) => {
           const count = bricks.filter((brick) => brick.tone === item.tone && on(brick.id)).length;
           return (
             <button key={item.tone} type="button" data-tone={item.tone} data-on={lane === item.tone} onClick={() => setLane(item.tone)}>
               <strong>{item.title}</strong>
-              <span>{item.line}</span>
-              <em>{count === 0 ? "Aucune posée" : `${count} posée${count > 1 ? "s" : ""}`}</em>
+              <em>{count}</em>
             </button>
           );
         })}
@@ -153,23 +161,22 @@ export function LabView() {
         ))}
       </div>
 
-      {price.red.length > 0 && <p className="th-investigator">{investigator(sim, price)}</p>}
-
-      <section className="th-stage th-stage-wide">
-        <StructureFlow nodes={board.nodes} edges={board.edges} height={420} edgeStroke={price.red.length > 0 ? PALETTE.danger : PALETTE.success} />
-      </section>
-
-      {(on("treaty") || on("andorra")) && (
-        <FootprintMap treaty={on("treaty") ? sim.treatyCountry : null} andorra={on("andorra")} andorraHot={on("andorra") && sim.andorraOffence} />
-      )}
-
-      <section className="th-waterfall">
-        <div className="th-card-h">
-          <h2>Où part l'argent</h2>
-          <span>Même chiffre d'affaires, répartition différente</span>
         </div>
-        <FlowSankey links={simLinks(price)} />
-      </section>
+        <div className="th-lab-graph">
+          <StructureFlow
+            key={board.nodes.map((node) => node.id).join("-")}
+            nodes={board.nodes}
+            edges={board.edges}
+            height={460}
+            edgeStroke={price.red.length > 0 ? PALETTE.danger : PALETTE.success}
+          />
+          <FlowSankey links={simLinks(price)} height={150} />
+          {price.red.length > 0 && <p className="th-investigator">{investigator(sim, price)}</p>}
+          {(on("treaty") || on("andorra")) && (
+            <FootprintMap treaty={on("treaty") ? sim.treatyCountry : null} andorra={on("andorra")} andorraHot={on("andorra") && sim.andorraOffence} />
+          )}
+        </div>
+      </div>
     </div>
   );
 }
