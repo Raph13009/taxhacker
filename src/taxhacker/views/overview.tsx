@@ -18,6 +18,7 @@ import {
 import { eur, rate } from "@/taxhacker/lib/format";
 import { thHref } from "@/taxhacker/lib/base";
 import { useTaxHacker } from "@/taxhacker/state/store";
+import { PALETTE } from "@/taxhacker/lib/palette";
 
 const uncertaintyX = { low: 1, medium: 2, high: 3 };
 
@@ -128,14 +129,14 @@ export function OverviewView() {
                   domain={[0.5, 3.5]}
                   ticks={[1, 2, 3]}
                   tickFormatter={(v) => (v === 1 ? "low" : v === 2 ? "med" : "high")}
-                  stroke="#8a97ab"
+                  stroke={PALETTE.muted}
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
                   dataKey="y"
-                  stroke="#8a97ab"
+                  stroke={PALETTE.muted}
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
@@ -144,11 +145,11 @@ export function OverviewView() {
                 <ZAxis dataKey="z" range={[80, 80]} />
                 <Tooltip
                   cursor={{ strokeDasharray: "3 3" }}
-                  contentStyle={{ background: "#101826", border: "1px solid #243044", borderRadius: 8 }}
+                  contentStyle={{ background: PALETTE.card, border: `1.5px solid ${PALETTE.ink}`, borderRadius: 0, boxShadow: `3px 3px 0 ${PALETTE.ink}` }}
                   formatter={(v, key) => (key === "y" ? eur(Number(v)) : v)}
                   labelFormatter={() => "Modeled upper bound"}
                 />
-                <Scatter data={dots} fill="#3ddc97" />
+                <Scatter data={dots} fill={PALETTE.ink} />
               </ScatterChart>
             </ResponsiveContainer>
           </div>

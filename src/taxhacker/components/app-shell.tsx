@@ -18,6 +18,7 @@ import {
   Store,
   X,
 } from "lucide-react";
+import { Logo } from "@/components/brand";
 import { thHref } from "@/taxhacker/lib/base";
 import { demoSteps } from "@/taxhacker/lib/demo-steps";
 import { useTaxHacker } from "@/taxhacker/state/store";
@@ -63,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <X size={16} /> Close
         </button>
         <Link href={thHref("/")} className="th-mark" onClick={() => setOpen(false)}>
-          <strong>TaxHacker</strong>
+          <Logo />
           <span>Reverse-engineer</span>
         </Link>
         <nav className="th-nav">

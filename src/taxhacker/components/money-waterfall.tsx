@@ -2,6 +2,7 @@
 
 import ReactECharts from "echarts-for-react";
 import { flowBooks } from "@/taxhacker/data/lab-board";
+import { PALETTE } from "@/taxhacker/lib/palette";
 
 export function MoneyWaterfall({ tax, setup }: { tax: number; setup: number }) {
   const kept = flowBooks.profit - tax - setup;
@@ -51,22 +52,22 @@ export function MoneyWaterfall({ tax, setup }: { tax: number; setup: number }) {
     xAxis: {
       type: "category",
       data: steps.map((step) => step.name),
-      axisLabel: { color: "#d7dee8", fontSize: 12 },
-      axisLine: { lineStyle: { color: "#243044" } },
+      axisLabel: { color: PALETTE.ink, fontSize: 12 },
+      axisLine: { lineStyle: { color: PALETTE.ink } },
       axisTick: { show: false },
     },
     yAxis: {
       type: "value",
       axisLabel: {
-        color: "#8a97ab",
+        color: PALETTE.muted,
         formatter: (value: number) => `${Math.round(value / 1_000_000)}m`,
       },
-      splitLine: { lineStyle: { color: "#1a2433" } },
+      splitLine: { lineStyle: { color: PALETTE.grid } },
     },
     series: [
       { type: "bar", stack: "flow", itemStyle: { color: "transparent" }, data: helper, silent: true },
-      { type: "bar", stack: "flow", name: "In", itemStyle: { color: "#3ddc97", borderRadius: [4, 4, 0, 0] }, data: up, barWidth: 36 },
-      { type: "bar", stack: "flow", name: "Out", itemStyle: { color: "#e07a6a", borderRadius: [4, 4, 0, 0] }, data: down, barWidth: 36 },
+      { type: "bar", stack: "flow", name: "In", itemStyle: { color: PALETTE.success, borderRadius: 0 }, data: up, barWidth: 36 },
+      { type: "bar", stack: "flow", name: "Out", itemStyle: { color: PALETTE.danger, borderRadius: 0 }, data: down, barWidth: 36 },
     ],
   };
 
